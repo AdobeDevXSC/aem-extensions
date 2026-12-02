@@ -60,7 +60,7 @@ function Teaser({ content, config, component = true }) {
             )}
             {content.callToAction && content.callToActionLink && style === 'featured' && (
               <Link
-                to={linkManager(content.callToActionLink._path, config)}
+                to={content.callToActionLink.__typename === 'ArticleModel' ? `/article${content.callToActionLink._path}` : linkManager(content.callToActionLink._path, config)}
                 data-aue-type="reference"
                 data-aue-prop="callToActionLink"
                 data-aue-label="Call to Action"

@@ -41,6 +41,9 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
               ... on AdventureModel {
                 _path
               }
+              ... on ArticleModel {
+                _path
+              }
               ... on PageRef {
                 _path
                 _authorUrl
@@ -169,6 +172,10 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
           callToActionLink: link {
             __typename
             ... on AdventureModel {
+              __typename
+              _path
+            }
+            ... on ArticleModel {
               __typename
               _path
             }
