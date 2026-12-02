@@ -37,6 +37,24 @@ const nextOutput = path.join(outputDirectory, "next-js");
 rmSync(nextOutput, { recursive: true, force: true });
 cpSync(path.join(nextDirectory, "out"), nextOutput, { recursive: true });
 
+const pureDirectory = path.join(projectDirectory, "pure-headless");
+require("./copy-session-config.cjs");
+const pureBuildScript = require.resolve("react-scripts/scripts/build", { paths: [pureDirectory] });
+const pureBuild = spawnSync(process.execPath, [pureBuildScript], {
+  cwd: pureDirectory,
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    PUBLIC_URL: "/pure-headless",
+    BUILD_PATH: path.join(outputDirectory, "pure-headless"),
+    GENERATE_SOURCEMAP: "false",
+  },
+});
+if (pureBuild.error) throw pureBuild.error;
+if (pureBuild.status !== 0) {
+  throw new Error(`Pure headless build failed (${pureBuild.signal || pureBuild.status}).`);
+}
+
 const extensionBuild = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "build:extension"], {
   cwd: projectDirectory,
   stdio: "inherit",

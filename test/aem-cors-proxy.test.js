@@ -21,6 +21,17 @@ afterEach(() => {
   global.fetch = originalFetch;
 });
 
+test('forwards experience fragment model.json requests and rejects other content paths', async () => {
+  const xf = '/content/experience-fragments/wknd/language-masters/en/featured/guide.model.json';
+  const ok = await main({ ...params, __ow_path: xf, __ow_query: `${params.__ow_query}&two=` });
+  expect(ok.statusCode).toBe(200);
+  expect(global.fetch.mock.calls[0][0]).toBe(`https://author-demo.adobeaemcloud.com${xf}?two=`);
+
+  for (const path of ['/content/dam/wknd/site.model.json', '/content/experience-fragments/../dam/x.model.json', '/content/experience-fragments/wknd/page.html']) {
+    expect((await main({ ...params, __ow_path: path })).statusCode).toBe(403);
+  }
+});
+
 test.each([
   'http://127.0.0.1:4173',
   'http://localhost:3000',

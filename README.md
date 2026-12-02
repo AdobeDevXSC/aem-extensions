@@ -40,6 +40,21 @@ editing either app. Localhost and other previews continue using the existing
 hosted demo proxy. Images still load directly from AEM Publish; proxy forwarding,
 allowed upstream hosts, and authentication are unchanged.
 
+## Pure headless app
+
+[pure-headless/](./pure-headless/) is migrated from
+[lamontacrook/aem-pure-headless](https://github.com/lamontacrook/aem-pure-headless).
+It is a standalone Create React App that reads the same browser-session
+connection (AEM host, token, proxy) saved on the landing page, and runs its
+persisted queries as `wknd-shared/<name>` through the proxy. The app has no settings page of its own. The shared
+`react-app/src/sessionConfig.js` is copied to the ignored
+`pure-headless/public/session-config.js` by
+[scripts/copy-session-config.cjs](./scripts/copy-session-config.cjs) before each
+build or `npm start`. It uses `HashRouter` so deep links work on the static CDN,
+and is built to `/pure-headless` by `npm run build:wknd`. Install with `npm ci`
+in that folder; for local `npm start`, open it once with
+`?aemHost=<host>&imsToken=<token>` to import a connection.
+
 ## Setup
 
 - Populate the `.env` file in the project root and fill it as shown [below](#env)
@@ -154,7 +169,7 @@ configured for Universal Editor and the appropriate AEM permissions.
 
 The `aem/aem-cors-proxy` action allows HTTPS `*.github.io` origins and HTTP/HTTPS loopback previews (`localhost`, `127.0.0.1`, and `[::1]`) without per-fork configuration. `PROXY_ALLOWED_ORIGINS` can add explicit custom origins.
 
-Clients supply `aemHost` as a query parameter and their temporary AEM token as an `Authorization: Bearer` header. The legacy `aemToken` query parameter remains supported for older clients, but new clients should not put tokens in URLs. The action allows only read-only persisted-query requests to HTTPS AEM Cloud hosts.
+Clients supply `aemHost` as a query parameter and their temporary AEM token as an `Authorization: Bearer` header. The legacy `aemToken` query parameter remains supported for older clients, but new clients should not put tokens in URLs. The action allows only read-only persisted-query requests and experience fragment `.model.json` requests (under `/content/experience-fragments/`) to HTTPS AEM Cloud hosts.
 
 The `web-custom-options: true` annotation enables the action's preflight handler. `OPTIONS` requests do not require an AEM host or token and include CORS permission for `Authorization`; actual responses and upstream errors include the allowed origin too.
 

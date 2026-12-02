@@ -6,10 +6,12 @@
  *
  * The app picks the AEM host (aemHost, https://*.adobeaemcloud.com only) and sends a Bearer Authorization header.
  * The legacy aemToken query parameter remains supported for older clients.
- * Only GET/HEAD/OPTIONS for /graphql/execute.json/ paths are forwarded, and only
+ * Only GET/HEAD/OPTIONS for /graphql/execute.json/ paths and experience fragment
+ * model.json paths under /content/experience-fragments/ are forwarded, and only
  * HTTPS GitHub Pages, loopback previews, and ALLOWED_ORIGINS get CORS headers.
  */
 const ALLOWED_PREFIX = '/graphql/execute.json/';
+const EXPERIENCE_FRAGMENT_PATH = /^\/content\/experience-fragments\/[A-Za-z0-9_\-./]+\.model\.json$/;
 
 function isDemoOrigin(origin) {
   let url;
@@ -65,7 +67,7 @@ async function main(params) {
   }
 
   const path = params.__ow_path || '';
-  if (!path.startsWith(ALLOWED_PREFIX) || path.includes('..')) {
+  if ((!path.startsWith(ALLOWED_PREFIX) && !EXPERIENCE_FRAGMENT_PATH.test(path)) || path.includes('..')) {
     return { statusCode: 403, headers: cors, body: { error: 'Path not allowed' } };
   }
 
