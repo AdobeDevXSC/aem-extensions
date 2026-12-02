@@ -6,27 +6,36 @@ NOTICE: Adobe permits you to use, modify, and distribute this file in
 accordance with the terms of the Adobe license agreement accompanying
 it.
 */
-import Error from './Error';
-import { addAemHost, getAemConfig } from '../api/aemHeadlessClient';
-import { usePageRef } from '../api/usePersistedQueries';
+import { Link } from 'react-router-dom';
+import { getAemConfig, imageUrl } from '../api/aemHeadlessClient';
 import { getProject } from '../settings';
 import './Footer.css';
 
-const walk = [':items', 'root', ':items', 'container', ':items', 'container', ':items'];
+// A link inside the app goes through the router; anything else opens in a new tab
+function FooterLink({ label, url }) {
+  return url.startsWith('/')
+    ? <Link to={url}>{label}</Link>
+    : <a href={url} target="_blank" rel="noreferrer">{label}</a>;
+}
 
-function Footer({ config }) {
-  const { json: footer, error } = usePageRef(config, walk);
-
-  if (error) return <Error errorMessage={error} />;
+// The site footer, from the Footer content fragment of the configuration
+function Footer({ footer }) {
+  const logo = imageUrl(footer.image);
+  const links = (footer.links || []).filter((link) => link?.label && link?.url);
 
   return (
     <>
       <div className="footer-xf">
-        {footer && (
+        {logo && <div className="image"><img src={logo} alt="WKND logo" width={180} /></div>}
+        {links.length > 0 && (
+          <ul className="footer-links">
+            {links.map((link) => <li key={`${link.label}-${link.url}`}><FooterLink {...link} /></li>)}
+          </ul>
+        )}
+        {footer.copyright && (
           <>
-            <div className="image"><img src={addAemHost(footer.image?.src)} alt={footer.image?.alt} width={180} height={168} /></div>
             <hr />
-            <p dangerouslySetInnerHTML={{ __html: footer.text?.text }} />
+            <p className="copyright">{footer.copyright}</p>
           </>
         )}
       </div>

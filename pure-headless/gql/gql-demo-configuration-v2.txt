@@ -10,11 +10,28 @@ query ConfigurationByPath($path: String!) {
           _path
         }
       }
-      footerExperienceFragment {
-        ... on PageRef {
+      footer {
+        ... on FooterModel {
           __typename
-          _authorUrl
-          _publishUrl
+          _path
+          copyright
+          image {
+            ... on ImageRef {
+              _path
+              _authorUrl
+              _publishUrl
+              _dynamicUrl
+              mimeType
+              width
+              height
+            }
+          }
+          links {
+            ... on FooterLinkModel {
+              label
+              url
+            }
+          }
         }
       }
       siteLogo {

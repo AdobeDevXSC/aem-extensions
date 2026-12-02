@@ -35,6 +35,31 @@ footer {
   width: 180px;
 }
 
+.footer-xf .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-xf .footer-links a {
+  color: var(--main-nav-link-color);
+  text-decoration: none;
+}
+
+.footer-xf .footer-links a:hover,
+.footer-xf .footer-links a:focus-visible {
+  text-decoration: underline;
+}
+
+.footer-xf .copyright {
+  margin: 0;
+  color: var(--main-nav-link-color);
+  font-size: smaller;
+}
+
 .footer-xf .navigation {
   display: none;
 }

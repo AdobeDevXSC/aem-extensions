@@ -63,6 +63,9 @@ Install with `npm ci` in that folder; for local `npm start`, open it once with
 `npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
 persisted query definitions the app expects under the namespace.
 
+The footer is a **Footer** content fragment (logo, links, copyright) that the
+configuration fragment references through its `footer` field.
+
 ## Setup
 
 - Populate the `.env` file in the project root and fill it as shown [below](#env)
