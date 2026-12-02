@@ -156,7 +156,7 @@ function ArticleCard({ item, style }) {
 
   return (
     <div className="list-item article-card" {...editorProps}>
-      <div className="article-card-body">
+      <Link className="article-card-body" to={`/article${item._path}`} name={item.title}>
         <Image
           asset={item.featuredImage}
           alt={item.title}
@@ -168,7 +168,7 @@ function ArticleCard({ item, style }) {
           <span className="title" itemProp="title" itemType="text">{item.title}</span>
           {author && <span className="author">{author}</span>}
         </div>
-      </div>
+      </Link>
     </div>
   );
 }

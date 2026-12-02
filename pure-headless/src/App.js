@@ -10,6 +10,7 @@ import { HashRouter, Routes, Route } from 'react-router-dom';
 import Screen from './components/Screen';
 import ScreenDetails from './components/ScreenDetails';
 import Preview from './components/Preview';
+import Article from './components/Article';
 import { getProject } from './settings';
 import './App.css';
 
@@ -19,6 +20,7 @@ function App() {
       <div className="App">
         <Routes>
           <Route path="/preview/*" element={<Preview />} />
+          <Route path="/article/*" element={<Article />} />
           <Route path={`/${getProject()}/*`} element={<ScreenDetails />} />
           <Route path="/*" element={<Screen />} />
         </Routes>

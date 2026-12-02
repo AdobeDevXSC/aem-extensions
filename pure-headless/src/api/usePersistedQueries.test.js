@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import AEMHeadless from '@adobe/aem-headless-client-js';
 import { recordResponse } from './responseLog';
-import { useNavigation, usePageRef, useScreen } from './usePersistedQueries';
+import { useArticle, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
 
 jest.mock('@adobe/aem-headless-client-js', () => jest.fn());
 jest.mock('./responseLog', () => ({ recordResponse: jest.fn() }));
@@ -109,6 +109,29 @@ test('query errors name the failing persisted query', async () => {
   ));
   expect(log).toHaveBeenCalledWith(error);
   log.mockRestore();
+});
+
+test('article queries the article of the path next to the configuration', async () => {
+  const article = { title: 'Ski Touring', main: { html: '<p>Text</p>' } };
+  runPersistedQuery
+    .mockResolvedValueOnce({ data: configuration })
+    .mockResolvedValueOnce({ data: { articleByPath: { item: article } } });
+
+  const { result } = renderHook(() => useArticle('/content/dam/wknd-shared/en/magazine/skitouring/skitouring'));
+
+  await waitFor(() => expect(result.current.article).toBe(article));
+  expect(runPersistedQuery).toHaveBeenLastCalledWith('session-namespace/gql-demo-article', { path: '/content/dam/wknd-shared/en/magazine/skitouring/skitouring' });
+  expect(recordResponse).toHaveBeenCalledWith('article', expect.anything());
+});
+
+test('an article that does not exist reaches the error state', async () => {
+  runPersistedQuery
+    .mockResolvedValueOnce({ data: configuration })
+    .mockResolvedValueOnce({ data: { articleByPath: { item: null } } });
+
+  const { result } = renderHook(() => useArticle('/content/dam/missing'));
+
+  await waitFor(() => expect(result.current.error).toBe('Cannot find the article at /content/dam/missing'));
 });
 
 test('navigation lists the screens of the current project by position', async () => {

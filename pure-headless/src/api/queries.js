@@ -246,3 +246,45 @@ export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
   }
 }
 `;
+
+export const ArticleGQL = `query ArticleByPath($path: String!) {
+  articleByPath(_path: $path, _assetTransform: {format: PNG, preferWebp: true}) {
+    item {
+      __typename
+      _path
+      title
+      slug
+      featuredImage {
+        ... on ImageRef {
+          _authorUrl
+          _publishUrl
+          _dynamicUrl
+          mimeType
+          width
+          height
+        }
+      }
+      authorFragment {
+        ... on AuthorModel {
+          firstName
+          lastName
+          biography {
+            html
+          }
+          profilePicture {
+            ... on ImageRef {
+              _authorUrl
+              _publishUrl
+              _dynamicUrl
+              mimeType
+            }
+          }
+        }
+      }
+      main {
+        html
+        plaintext
+      }
+    }
+  }
+}`;

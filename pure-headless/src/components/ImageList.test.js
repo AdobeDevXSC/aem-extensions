@@ -68,7 +68,7 @@ test('shows the error of a failed page reference', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('failed with status 403');
 });
 
-test('lists articles with their image, title and author, without links', () => {
+test('lists articles with their image, title and author, linked to the article page', () => {
   usePageRefs.mockReturnValue({ pageRefs: [] });
 
   renderList({
@@ -83,7 +83,7 @@ test('lists articles with their image, title and author, without links', () => {
   expect(screen.getByText('Ski Touring')).toBeInTheDocument();
   expect(screen.getByText('Ian Provo')).toBeInTheDocument();
   expect(screen.getByAltText('Ski Touring')).toHaveAttribute('src', 'https://publish.example/ski.jpg');
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.getByRole('link', { name: /Ski Touring/ })).toHaveAttribute('href', '/article/content/dam/wknd-shared/en/magazine/skitouring/skitouring');
 });
 
 test('keeps the articles when an experience fragment of the same list fails', () => {

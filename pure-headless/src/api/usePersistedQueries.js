@@ -98,6 +98,25 @@ export function useScreen(path) {
 }
 
 /**
+ * Calls the 'gql-demo-configuration' and 'gql-demo-article' persisted queries.
+ *
+ * @param {String} path the article's content fragment path
+ * @returns the site configuration and the article
+ */
+export function useArticle(path) {
+  const { data, error } = useAsync(async () => {
+    const configuration = await fetchConfiguration();
+    const articleData = await fetchPersistedQuery('gql-demo-article', { path });
+    recordResponse('article', articleData);
+    const article = articleData?.articleByPath?.item;
+    if (!article) throw new Error(`Cannot find the article at ${path}`);
+    return { configuration, article };
+  }, path);
+
+  return { ...data, error };
+}
+
+/**
  * Calls the 'gql-demo-configuration' and 'gql-demo-adventure' persisted queries.
  *
  * @param {String} path the adventure's path relative to the adventures home
