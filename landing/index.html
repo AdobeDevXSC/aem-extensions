@@ -30,13 +30,21 @@
   h2 { margin:0; font-size:1.35rem; }
   .desc { color:var(--muted); margin:0; line-height:1.5; }
   .go { margin-top:auto; padding-top:8px; color:var(--accent); font-weight:600; }
-  .page-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:40px; }
+  .page-header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:40px; }
   .page-header p.lead { margin:0; }
-  .connection { display:flex; align-items:center; gap:12px; }
-  .connection-status { display:inline-flex; align-items:center; gap:8px; max-width:420px; color:var(--muted); font-size:.9rem;
-           overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .connection-status::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; background:#dc2626; }
-  .connection-status[data-connected="true"]::before { background:#16a34a; }
+  .page-header > div { flex:1 1 320px; min-width:0; }
+  .page-header > .connection-chip { flex:0 1 auto; }
+  .connection-chip { display:flex; align-items:center; gap:12px; max-width:100%; padding:8px 14px 8px 12px; text-align:left;
+           border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text);
+           box-shadow:0 1px 2px rgba(0,0,0,.06); transition:border-color .15s, box-shadow .15s; }
+  .connection-chip:hover { border-color:var(--accent); background:var(--card); box-shadow:0 4px 14px rgba(0,0,0,.1); }
+  .connection-chip .dot { flex:none; width:10px; height:10px; border-radius:50%; background:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,.15); }
+  .connection-chip[data-connected="true"] .dot { background:#16a34a; box-shadow:0 0 0 4px rgba(22,163,74,.18); }
+  .connection-chip .text { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+  .connection-chip .caption { font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .connection-chip .value { font-size:.95rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .connection-chip .gear { flex:none; width:18px; height:18px; color:var(--muted); }
+  .connection-chip:hover .gear { color:var(--accent); }
   dialog { width:min(720px,calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:1px solid var(--border);
            border-radius:16px; background:var(--card); color:var(--text); box-shadow:0 24px 64px rgba(0,0,0,.35); }
   dialog::backdrop { background:rgba(0,0,0,.55); }
@@ -68,10 +76,16 @@
       <h1>WKND Headless Demos</h1>
       <p class="lead">React, Next.js, and pure headless apps hosted on Adobe App Builder.</p>
     </div>
-    <div class="connection">
-      <span class="connection-status" id="connection-status" data-connected="false" role="status">Not connected</span>
-      <button type="button" id="open-settings" aria-haspopup="dialog">AEM connection</button>
-    </div>
+    <button type="button" class="connection-chip" id="open-settings" aria-haspopup="dialog" data-connected="false">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="text">
+        <span class="caption">AEM connection</span>
+        <span class="value" id="connection-status" role="status">Not connected</span>
+      </span>
+      <svg class="gear" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 6h9M16 6h1M3 14h1M8 14h9"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/>
+      </svg>
+    </button>
   </div>
   <div class="cards">
     <a class="card" href="next-js/">
@@ -142,6 +156,7 @@
     const status = document.getElementById("settings-status");
     const dialog = document.getElementById("settings-dialog");
     const connection = document.getElementById("connection-status");
+    const chip = document.getElementById("open-settings");
     const rootPath = new URL(".", location.href).pathname;
     const api = window.WkndSessionConfig;
     document.getElementById("proxy-url").value = api ? api.defaultProxyURL : "";
@@ -158,9 +173,9 @@
 
     function showConnection(config) {
       const connected = Boolean(config.aemHost && config.authToken);
-      connection.dataset.connected = String(connected);
-      connection.textContent = connected ? "Connected to " + new URL(config.aemHost).host : "Not connected";
-      connection.title = connected ? config.aemHost : "";
+      chip.dataset.connected = String(connected);
+      connection.textContent = connected ? new URL(config.aemHost).host : "Not connected";
+      chip.title = connected ? config.aemHost : "Set up your AEM connection";
     }
 
     function populate(config) {
@@ -172,7 +187,7 @@
         .setAttribute("content", "aem:" + config.aemHost);
     }
 
-    document.getElementById("open-settings").addEventListener("click", function () { dialog.showModal(); });
+    chip.addEventListener("click", function () { dialog.showModal(); });
     document.getElementById("close-settings").addEventListener("click", function () { dialog.close(); });
     // A click on the backdrop is a click on the dialog element itself
     dialog.addEventListener("click", function (event) { if (event.target === dialog) dialog.close(); });
