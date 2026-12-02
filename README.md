@@ -43,17 +43,25 @@ allowed upstream hosts, and authentication are unchanged.
 ## Pure headless app
 
 [pure-headless/](./pure-headless/) is migrated from
-[lamontacrook/aem-pure-headless](https://github.com/lamontacrook/aem-pure-headless).
-It is a standalone Create React App that reads the same browser-session
-connection (AEM host, token, proxy) saved on the landing page, and runs its
-persisted queries as `wknd-shared/<name>` through the proxy. The app has no settings page of its own. The shared
-`react-app/src/sessionConfig.js` is copied to the ignored
+[lamontacrook/aem-pure-headless](https://github.com/lamontacrook/aem-pure-headless)
+and restructured like react-app: an `api/` client with custom hooks
+(`usePersistedQueries.js`) that call the persisted queries, and components that
+only render what the hooks return. It reads the same browser-session connection
+(AEM host, token, GraphQL namespace, proxy) saved on the landing page, runs its
+persisted queries as `<namespace>/<name>` through the proxy, reads experience
+fragment pages through the proxy too, and serves images from the Publish host.
+It has no settings page of its own; the optional `project`, `version` and
+`placeholdersExtensionURL` values are read from `localStorage`.
+
+The shared `react-app/src/sessionConfig.js` is copied to the ignored
 `pure-headless/public/session-config.js` by
 [scripts/copy-session-config.cjs](./scripts/copy-session-config.cjs) before each
-build or `npm start`. It uses `HashRouter` so deep links work on the static CDN,
-and is built to `/pure-headless` by `npm run build:wknd`. Install with `npm ci`
-in that folder; for local `npm start`, open it once with
-`?aemHost=<host>&imsToken=<token>` to import a connection.
+build, test run or `npm start`. The app uses `HashRouter` so deep links work on
+the static CDN, and is built to `/pure-headless` by `npm run build:wknd`.
+Install with `npm ci` in that folder; for local `npm start`, open it once with
+`?aemHost=<host>&imsToken=<token>` to import a connection. Its tests run with
+`npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
+persisted query definitions the app expects under the namespace.
 
 ## Setup
 

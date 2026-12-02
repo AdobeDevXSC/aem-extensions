@@ -23,7 +23,7 @@
     "build:wknd": "node scripts/build-wknd.cjs",
     "deploy:wknd": "aio app deploy --extension application --no-actions --no-publish --no-log-forwarding-update",
     "test": "jest --passWithNoTests ./test",
-    "test:wknd": "npm --prefix react-app test -- --watchAll=false --runInBand --roots src ../next-js/lib --modulePaths \"<rootDir>/node_modules\" --moduleNameMapper \"{\\\"^react$\\\":\\\"<rootDir>/node_modules/react\\\"}\" --testMatch \"**/?(*.)(spec|test).[jt]s?(x)\"",
+    "test:wknd": "npm --prefix react-app test -- --watchAll=false --runInBand --roots src ../next-js/lib --modulePaths \"<rootDir>/node_modules\" --moduleNameMapper \"{\\\"^react$\\\":\\\"<rootDir>/node_modules/react\\\"}\" --testMatch \"**/?(*.)(spec|test).[jt]s?(x)\" && npm --prefix pure-headless test -- --watchAll=false --runInBand",
     "e2e": "jest --collectCoverage=false --testRegex ./e2e",
     "lint": "eslint --ignore-pattern web-src --no-error-on-unmatched-pattern test src actions scripts",
     "lint:fix": "npm run lint -- --fix"

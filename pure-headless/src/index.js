@@ -1,24 +1,27 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
+/*
+Copyright 2023 Adobe
+All Rights Reserved.
+
+NOTICE: Adobe permits you to use, modify, and distribute this file in
+accordance with the terms of the Adobe license agreement accompanying
+it.
+*/
+import { createRoot } from 'react-dom/client';
 import App from './App';
-import reportWebVitals from './reportWebVitals';
-import '@adobe/universal-editor-cors';
-// import * as serviceWorkerRegistration from './serviceWorkerRegistration.js';
-import { register as registerServiceWorker } from './serviceWorkerRegistration';
+import { getAemConfig } from './api/aemHeadlessClient';
+import './index.css';
 
-window.Buffer = window.Buffer || require('buffer').Buffer; 
+try {
+  const connection = document.querySelector('meta[name="urn:adobe:aue:system:aemconnection"]');
+  connection.setAttribute('content', `aem:${getAemConfig().aemHost}`);
+  const editor = document.createElement('script');
+  editor.src = 'https://universal-editor-service.adobe.io/cors.js';
+  editor.async = true;
+  document.head.appendChild(editor);
+} catch (error) {
+  console.error('Could not initialize the Universal Editor connection:', error);
+}
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
-registerServiceWorker();
-// serviceWorkerRegistration.register();
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(<App />);

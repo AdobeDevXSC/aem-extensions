@@ -48,8 +48,6 @@ const pureBuild = spawnSync(process.execPath, [pureBuildScript], {
     PUBLIC_URL: "/pure-headless",
     BUILD_PATH: path.join(outputDirectory, "pure-headless"),
     GENERATE_SOURCEMAP: "false",
-    // The 12 MB error-page image exceeds Workbox's precache limit; CI would turn that warning into an error.
-    CI: "false",
   },
 });
 if (pureBuild.error) throw pureBuild.error;

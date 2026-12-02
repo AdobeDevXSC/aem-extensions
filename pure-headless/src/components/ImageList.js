@@ -1,0 +1,178 @@
+/*
+Copyright 2023 Adobe
+All Rights Reserved.
+
+NOTICE: Adobe permits you to use, modify, and distribute this file in
+accordance with the terms of the Adobe license agreement accompanying
+it.
+*/
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Image from './Image';
+import Error from './Error';
+import { addAemHost } from '../api/aemHeadlessClient';
+import { usePageRefs } from '../api/usePersistedQueries';
+import { linkManager } from '../utils/path';
+import { sizes } from '../utils/responsive-image';
+import { adventureCardImageSizes, listImageSizes } from '../utils/imageSizes';
+import brokenImage from '../media/broken.jpg';
+import './ImageList.css';
+
+const walk = [':items', 'root', ':items', 'container', ':items'];
+
+// Builds the card of an experience fragment from its page model
+function experienceFragmentCard({ pageRef, json }, style) {
+  const profession = json[Object.keys(json).find((key) => key.startsWith('title_'))];
+  const editor = (id) => ({
+    'data-aue-resource': `urn:aemconnection:${pageRef._path}/jcr:content/root/container/${id}`,
+    'data-aue-prop': 'jcr:title',
+    'data-aue-type': 'text',
+  });
+
+  const source = json.image || json.contentfragment?.[':items']?.par1?.[':items']?.image || json.contentfragment?.[':items']?.par2?.[':items']?.image;
+  let image = { src: brokenImage };
+  if (source?.src) {
+    const srcset = (source.srcset || '').split(',').filter(Boolean).map((item) => addAemHost(item.trim()));
+    image = {
+      ...source,
+      srcset: srcset.join(','),
+      src: srcset[0]?.endsWith('300w') ? srcset[0].split(' ')[0] : addAemHost(source.src),
+    };
+  }
+
+  return {
+    kind: pageRef.__typename,
+    style,
+    profession: profession && { ...profession, props: editor(Object.keys(json).find((key) => key.startsWith('title_'))) },
+    title: { ...json.title, props: editor(json.title?.id) },
+    image,
+    path: pageRef._path,
+    type: 'xf',
+  };
+}
+
+function ImageList({ content, config }) {
+  const [position, setPosition] = useState(0);
+  const items = content.imageListItems;
+  const pageRefItems = items.filter((item) => item.__typename === 'PageRef');
+  const { pageRefs, error } = usePageRefs(pageRefItems, walk);
+
+  if (error) return <Error errorMessage={error} />;
+
+  const pageType = items[items.length - 1]?.__typename;
+  const cards = pageType === 'AdventureModel'
+    ? items.filter((item) => item.__typename === 'AdventureModel')
+    : (pageRefs || []).map(({ json }, index) => experienceFragmentCard({ pageRef: pageRefItems[index], json }, content.style));
+  const uniqueCards = [...new Map(cards.map((card) => [card._path || card.path, card])).values()];
+
+  const title = content._metadata.stringMetadata
+    .filter((item) => item.name === 'title')
+    .map((item) => item.value)
+    .join('');
+
+  const scroll = (element, left) => {
+    element.scrollTo({ left, behavior: 'smooth' });
+    setPosition(left);
+  };
+
+  const containerChange = (e) => {
+    const list = e.target;
+    list.nextElementSibling.style.visibility = (list.scrollWidth - list.clientWidth - .5) <= list.scrollLeft ? 'hidden' : 'visible';
+    list.previousElementSibling.style.display = list.scrollLeft === 0 ? 'none' : 'unset';
+  };
+
+  const editorProps = {
+    'data-aue-resource': `urn:aemconnection:${content._path}/jcr:content/data/master`,
+    'data-aue-type': 'container',
+    'data-aue-label': `Image List(${content.style})`,
+    'data-aue-behavior': 'component',
+    'data-aue-model': content?._model?._path,
+  };
+
+  return (
+    <section className={`${content.style} list-container`} {...editorProps} itemScope>
+      {title && <h4>{title}</h4>}
+      <i className="arrow left" onClick={(e) => scroll(e.target.nextElementSibling, position - 300)}></i>
+      <div className="list" id="list-container-body" onScroll={containerChange}>
+        {pageType === 'AdventureModel' && uniqueCards.map((item) => (
+          <AdventureCard key={item._path} item={item} config={config} style={content.style} />
+        ))}
+        {pageType === 'PageRef' && uniqueCards.map((item) => (
+          <ExperienceFragmentCard key={item.path} item={item} config={config} />
+        ))}
+      </div>
+      <i className="arrow right" onClick={(e) => scroll(e.target.previousElementSibling, position + 300)}></i>
+    </section>
+  );
+}
+
+function ExperienceFragmentCard({ item, config }) {
+  const itemProps = {
+    'data-aue-resource': `urn:aemconnection:${item.path}/jcr:content/root/container`,
+    'data-aue-type': 'container',
+    'data-aue-label': 'Experience Fragment',
+    'data-aue-behavior': 'component',
+  };
+
+  return (
+    <div className="list-item" {...itemProps}>
+      <picture>
+        <img
+          src={item.image.src}
+          loading="lazy"
+          alt={item.image.alt || 'list image'}
+          srcSet={item.image.srcset}
+          width="500"
+          height="333"
+          sizes={sizes(listImageSizes)} />
+      </picture>
+      <Link to={linkManager(item.path, config)} name={item.title.text || item.name}>
+        <span className="title" {...item.title.props}>{item.title.text || item.name}</span>
+        {item.style === 'image-grid' && (
+          <div className="details">
+            <ul>
+              <li {...item.profession?.props}>{item.profession?.text}</li>
+            </ul>
+          </div>
+        )}
+      </Link>
+    </div>
+  );
+}
+
+function AdventureCard({ item, config, style }) {
+  const editorProps = {
+    'data-aue-resource': `urn:aemconnection:${item._path}/jcr:content/data/master`,
+    'data-aue-type': 'reference',
+    'data-aue-label': `${item.title} Adventure`,
+    'data-aue-behavior': 'component',
+    'data-aue-model': item._model?._path,
+  };
+  const grid = style === 'image-grid';
+
+  return (
+    <div className="list-item" {...editorProps}>
+      <Image
+        asset={item.primaryImage}
+        alt={item.title}
+        imageProps={{ itemProp: 'primaryImage' }}
+        width={grid ? 350 : 500}
+        height={grid ? 320 : 360}
+        imageSizes={adventureCardImageSizes} />
+      <Link name={item.title || item.name} to={linkManager(item._path, config)}>
+        <span className="title" itemProp="title" itemType="text">{item.title || item.name}</span>
+        {grid && (
+          <div className="details">
+            <ul>
+              <li itemProp="activityType" itemType="text">{item.adventureType}</li>
+              <li itemProp="activityLength" itemType="text">{item.activity}</li>
+              <li itemProp="tripLength" itemType="text">{item.tripLength}</li>
+            </ul>
+          </div>
+        )}
+      </Link>
+    </div>
+  );
+}
+
+export default ImageList;
