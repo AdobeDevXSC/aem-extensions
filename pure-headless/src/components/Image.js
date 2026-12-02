@@ -12,15 +12,16 @@ import brokenImage from '../media/broken.jpg';
 import './Image.css';
 
 function Image({ asset, alt = 'WKND image', imageProps = {}, width, height, imageSizes }) {
-  if (!asset) {
+  const src = imageUrl(asset);
+
+  // An asset that is missing, or that AEM could not resolve to an image, has no URL
+  if (!src) {
     return (
       <picture>
         <img src={brokenImage} alt="Not available" />
       </picture>
     );
   }
-
-  const src = imageUrl(asset);
 
   return (
     <picture>
