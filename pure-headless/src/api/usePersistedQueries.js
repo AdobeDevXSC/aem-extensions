@@ -143,43 +143,18 @@ export function useNavigation(locale = 'en') {
   const { data, error } = useAsync(async () => {
     const navigationData = await fetchPersistedQuery('gql-demo-navigation', { locale });
     recordResponse('navigation', { data: navigationData });
-    return screensByPosition(navigationData.screenList.items, 'positionInNavigation');
+    const project = getProject();
+    const items = {};
+    navigationData.screenList.items
+      .filter((item) => item._path.includes(project) && /^pos\d+$/.test(item.positionInNavigation))
+      .forEach((item) => {
+        const title = item._metadata.stringMetadata.find((meta) => meta.name === 'title');
+        items[item.positionInNavigation] = { name: title ? title.value : '', path: item._path };
+      });
+    return items;
   }, locale);
 
   return { navigation: data, error };
-}
-
-/**
- * Calls the 'gql-demo-footer-links' persisted query.
- *
- * Like the navigation, the links are the screens of the current project, here by their position in the footer.
- *
- * @returns the footer links, in the order of their position: [{ name, path }]
- */
-export function useFooterLinks(locale = 'en') {
-  const { data, error } = useAsync(async () => {
-    const footerData = await fetchPersistedQuery('gql-demo-footer-links', { locale });
-    recordResponse('footerLinks', { data: footerData });
-    const positions = screensByPosition(footerData.screenList.items, 'positionInFooter');
-    return Object.keys(positions)
-      .sort((a, b) => parseInt(a.slice(3), 10) - parseInt(b.slice(3), 10))
-      .map((position) => positions[position]);
-  }, locale);
-
-  return { links: data, error };
-}
-
-// The screens of the current project by position (pos1 to pos4); screens without a position are left out
-function screensByPosition(screens, positionField) {
-  const project = getProject();
-  const result = {};
-  screens
-    .filter((screen) => screen._path.includes(project) && /^pos\d+$/.test(screen[positionField]))
-    .forEach((screen) => {
-      const title = screen._metadata.stringMetadata.find((meta) => meta.name === 'title');
-      result[screen[positionField]] = { name: title ? title.value : '', path: screen._path };
-    });
-  return result;
 }
 
 /**

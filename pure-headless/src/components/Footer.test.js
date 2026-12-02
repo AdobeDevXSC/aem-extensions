@@ -1,14 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from './Footer';
-import { useFooterLinks } from '../api/usePersistedQueries';
+import { useNavigation } from '../api/usePersistedQueries';
 
-jest.mock('../api/usePersistedQueries', () => ({ useFooterLinks: jest.fn() }));
+jest.mock('../api/usePersistedQueries', () => ({ useNavigation: jest.fn() }));
 
 beforeEach(() => {
   sessionStorage.clear();
   window.WkndSessionConfig.save({ aemHost: 'https://author-demo.example', graphqlEndpoint: 'wknd-shared', authToken: 'token' }, '/');
-  useFooterLinks.mockReturnValue({ links: [] });
+  useNavigation.mockReturnValue({ navigation: {} });
 });
 
 const config = {
@@ -27,22 +27,23 @@ test('shows the logo of the configuration from Publish, and the copyright', () =
   expect(screen.getByText('© WKND Adventures. All rights reserved.')).toBeInTheDocument();
 });
 
-test('links to the screens that have a position in the footer', () => {
-  useFooterLinks.mockReturnValue({
-    links: [
-      { name: 'Magazine', path: '/content/dam/gql-demo-template/site/en/magazine/magazine' },
-      { name: 'FAQ', path: '/content/dam/gql-demo-template/site/en/faq/faq' },
-    ],
+test('links to the navigation screens, in the order of their position', () => {
+  useNavigation.mockReturnValue({
+    navigation: {
+      pos10: { name: 'Last', path: '/content/dam/gql-demo-template/site/en/last/last' },
+      pos2: { name: 'FAQ', path: '/content/dam/gql-demo-template/site/en/faq/faq' },
+      pos1: { name: 'Magazine', path: '/content/dam/gql-demo-template/site/en/magazine/magazine' },
+    },
   });
 
   renderFooter(config);
 
-  expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Magazine', 'FAQ']);
+  expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Magazine', 'FAQ', 'Last']);
   expect(screen.getByRole('link', { name: 'Magazine' })).toHaveAttribute('href', '/site/en/magazine/magazine');
 });
 
 test('leaves out what the configuration and the screens do not have', () => {
-  useFooterLinks.mockReturnValue({ links: null });
+  useNavigation.mockReturnValue({ navigation: null });
 
   renderFooter({ siteLogo: null, copyright: null });
 

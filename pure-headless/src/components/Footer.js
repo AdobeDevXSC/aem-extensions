@@ -8,15 +8,18 @@ it.
 */
 import { Link } from 'react-router-dom';
 import { getAemConfig, imageUrl } from '../api/aemHeadlessClient';
-import { useFooterLinks } from '../api/usePersistedQueries';
+import { useNavigation } from '../api/usePersistedQueries';
 import { getProject } from '../settings';
 import { linkManager } from '../utils/path';
 import './Footer.css';
 
 // The site footer, like the header: the logo and the copyright come from the configuration,
-// and the links are the screens that have a position in the footer
+// and the links are the ones of the header's navigation
 function Footer({ config }) {
-  const { links } = useFooterLinks();
+  const { navigation } = useNavigation();
+  const links = navigation && Object.keys(navigation)
+    .sort((a, b) => parseInt(a.slice(3), 10) - parseInt(b.slice(3), 10))
+    .map((position) => navigation[position]);
   const logo = imageUrl(config.siteLogo);
 
   return (

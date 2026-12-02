@@ -63,11 +63,9 @@ Install with `npm ci` in that folder; for local `npm start`, open it once with
 `npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
 persisted query definitions the app expects under the namespace.
 
-The footer works like the header. Its logo is the configuration's `siteLogo` and
-its copyright line the configuration's `copyright` field. Its links are the Screen
-fragments that have a `positionInFooter` (`pos1` to `pos4`, or `dni` to leave a
-screen out), read by the `gql-demo-footer-links` persisted query the way the
-header's links are read from `positionInNavigation`.
+The footer works like the header. Its logo is the configuration's `siteLogo`, its
+copyright line the configuration's `copyright` field, and its links the same
+screens as the header's, from the `gql-demo-navigation` persisted query.
 
 ## Setup
 
