@@ -1,0 +1,17 @@
+query FooterLinks($locale: String!) {
+  screenList(
+    filter: {positionInFooter: {_expressions: [{value: "dni", _operator: CONTAINS_NOT}]}}
+    _locale: $locale
+  ) {
+    items {
+      _metadata {
+        stringMetadata {
+          name
+          value
+        }
+      }
+      _path
+      positionInFooter
+    }
+  }
+}

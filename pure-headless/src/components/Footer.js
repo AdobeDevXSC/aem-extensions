@@ -8,28 +8,24 @@ it.
 */
 import { Link } from 'react-router-dom';
 import { getAemConfig, imageUrl } from '../api/aemHeadlessClient';
+import { useFooterLinks } from '../api/usePersistedQueries';
 import { getProject } from '../settings';
+import { linkManager } from '../utils/path';
 import './Footer.css';
 
-// A link inside the app goes through the router; anything else opens in a new tab
-function FooterLink({ label, url }) {
-  return url.startsWith('/')
-    ? <Link to={url}>{label}</Link>
-    : <a href={url} target="_blank" rel="noreferrer">{label}</a>;
-}
-
-// The site footer, from the Footer content fragment of the configuration
-function Footer({ footer }) {
+// The site footer: the logo and copyright of the Footer content fragment of the configuration,
+// and the links to the screens that have a position in the footer
+function Footer({ footer, config }) {
+  const { links } = useFooterLinks();
   const logo = imageUrl(footer.image);
-  const links = (footer.links || []).filter((link) => link?.label && link?.url);
 
   return (
     <>
       <div className="footer-xf">
         {logo && <div className="image"><img src={logo} alt="WKND logo" width={180} /></div>}
-        {links.length > 0 && (
+        {links?.length > 0 && (
           <ul className="footer-links">
-            {links.map((link) => <li key={`${link.label}-${link.url}`}><FooterLink {...link} /></li>)}
+            {links.map(({ name, path }) => <li key={path}><Link to={linkManager(path, config)}>{name}</Link></li>)}
           </ul>
         )}
         {footer.copyright && (

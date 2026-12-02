@@ -63,8 +63,12 @@ Install with `npm ci` in that folder; for local `npm start`, open it once with
 `npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
 persisted query definitions the app expects under the namespace.
 
-The footer is a **Footer** content fragment (logo, links, copyright) that the
-configuration fragment references through its `footer` field.
+The footer works like the header. Its logo and copyright come from a **Footer**
+content fragment that the configuration fragment references through its `footer`
+field. Its links are the Screen fragments that have a `positionInFooter`
+(`pos1` to `pos4`, or `dni` to leave a screen out), read by the
+`gql-demo-footer-links` persisted query the way the header's links are read from
+`positionInNavigation`.
 
 ## Setup
 

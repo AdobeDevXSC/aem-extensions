@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import AEMHeadless from '@adobe/aem-headless-client-js';
 import { recordResponse } from './responseLog';
-import { useNavigation, usePageRef, useScreen } from './usePersistedQueries';
+import { useFooterLinks, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
 
 jest.mock('@adobe/aem-headless-client-js', () => jest.fn());
 jest.mock('./responseLog', () => ({ recordResponse: jest.fn() }));
@@ -109,6 +109,35 @@ test('query errors name the failing persisted query', async () => {
   ));
   expect(log).toHaveBeenCalledWith(error);
   log.mockRestore();
+});
+
+test('footer links are the screens of the current project, ordered by their position in the footer', async () => {
+  const item = (path, positionInFooter, title) => ({
+    _path: path, positionInFooter, _metadata: { stringMetadata: [{ name: 'title', value: title }] },
+  });
+  runPersistedQuery.mockResolvedValue({
+    data: {
+      screenList: {
+        items: [
+          item('/content/dam/gql-demo-template/site/en/faq/faq', 'pos10', 'Last'),
+          item('/content/dam/gql-demo-template/site/en/about-us/about-us', 'pos2', 'About Us'),
+          item('/content/dam/gql-demo-template/site/en/home/home', null, 'Home'),
+          item('/content/dam/other-project/site/en/faq/faq', 'pos1', 'Other project'),
+          item('/content/dam/gql-demo-template/site/en/magazine/magazine', 'pos1', 'Magazine'),
+        ],
+      },
+    },
+  });
+
+  const { result } = renderHook(() => useFooterLinks());
+
+  await waitFor(() => expect(result.current.links).toEqual([
+    { name: 'Magazine', path: '/content/dam/gql-demo-template/site/en/magazine/magazine' },
+    { name: 'About Us', path: '/content/dam/gql-demo-template/site/en/about-us/about-us' },
+    { name: 'Last', path: '/content/dam/gql-demo-template/site/en/faq/faq' },
+  ]));
+  expect(runPersistedQuery).toHaveBeenCalledWith('session-namespace/gql-demo-footer-links', { locale: 'en' });
+  expect(recordResponse).toHaveBeenCalledWith('footerLinks', expect.anything());
 });
 
 test('navigation lists the screens of the current project by position', async () => {

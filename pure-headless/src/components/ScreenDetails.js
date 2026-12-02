@@ -98,7 +98,7 @@ function ScreenDetails() {
       </div>
       <footer>
         {configuration.footer &&
-          <Delayed waitBeforeShow={700}><Footer footer={configuration.footer} /></Delayed>}
+          <Delayed waitBeforeShow={700}><Footer footer={configuration.footer} config={configuration} /></Delayed>}
       </footer>
     </>
   );

@@ -183,6 +183,24 @@ export const NavigationGQL = `query ScreenList($locale: String!) {
   }
 }`;
 
+export const FooterLinksGQL = `query FooterLinks($locale: String!) {
+  screenList(
+    filter: {positionInFooter: {_expressions: [{value: "dni", _operator: CONTAINS_NOT}]}}
+    _locale: $locale
+  ) {
+    items {
+      _metadata {
+        stringMetadata {
+          name
+          value
+        }
+      }
+      _path
+      positionInFooter
+    }
+  }
+}`;
+
 export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
   configurationByPath(
     _path: $path
@@ -209,12 +227,6 @@ export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
               mimeType
               width
               height
-            }
-          }
-          links {
-            ... on FooterLinkModel {
-              label
-              url
             }
           }
         }

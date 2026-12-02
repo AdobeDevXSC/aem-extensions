@@ -26,12 +26,6 @@ query ConfigurationByPath($path: String!) {
               height
             }
           }
-          links {
-            ... on FooterLinkModel {
-              label
-              url
-            }
-          }
         }
       }
       siteLogo {

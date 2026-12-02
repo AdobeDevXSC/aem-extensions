@@ -1,46 +1,51 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from './Footer';
+import { useFooterLinks } from '../api/usePersistedQueries';
+
+jest.mock('../api/usePersistedQueries', () => ({ useFooterLinks: jest.fn() }));
 
 beforeEach(() => {
   sessionStorage.clear();
   window.WkndSessionConfig.save({ aemHost: 'https://author-demo.example', graphqlEndpoint: 'wknd-shared', authToken: 'token' }, '/');
+  useFooterLinks.mockReturnValue({ links: [] });
 });
 
 const footer = {
   __typename: 'FooterModel',
   copyright: '© WKND Adventures. All rights reserved.',
   image: { _path: '/content/dam/gql-demo-template/site/configuration/wknd_logo_light.png' },
-  links: [
-    { label: 'Magazine', url: '/site/en/magazine/magazine' },
-    { label: 'Adobe', url: 'https://www.adobe.com' },
-    { label: 'No URL', url: null },
-  ],
 };
 
 function renderFooter(content) {
-  return render(<MemoryRouter><Footer footer={content} /></MemoryRouter>);
+  return render(<MemoryRouter><Footer footer={content} config={{}} /></MemoryRouter>);
 }
 
-test('shows the logo from Publish, the links and the copyright', () => {
+test('shows the logo from Publish and the copyright', () => {
   renderFooter(footer);
 
   expect(screen.getByAltText('WKND logo')).toHaveAttribute('src', 'https://publish-demo.example/content/dam/gql-demo-template/site/configuration/wknd_logo_light.png');
   expect(screen.getByText('© WKND Adventures. All rights reserved.')).toBeInTheDocument();
 });
 
-test('routes links inside the app and opens other links in a new tab', () => {
+test('links to the screens that have a position in the footer', () => {
+  useFooterLinks.mockReturnValue({
+    links: [
+      { name: 'Magazine', path: '/content/dam/gql-demo-template/site/en/magazine/magazine' },
+      { name: 'FAQ', path: '/content/dam/gql-demo-template/site/en/faq/faq' },
+    ],
+  });
+
   renderFooter(footer);
 
+  expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Magazine', 'FAQ']);
   expect(screen.getByRole('link', { name: 'Magazine' })).toHaveAttribute('href', '/site/en/magazine/magazine');
-  const external = screen.getByRole('link', { name: 'Adobe' });
-  expect(external).toHaveAttribute('href', 'https://www.adobe.com');
-  expect(external).toHaveAttribute('target', '_blank');
-  expect(screen.queryByText('No URL')).toBeNull();
 });
 
-test('leaves out what the fragment does not have', () => {
-  renderFooter({ __typename: 'FooterModel', image: null, links: null, copyright: null });
+test('leaves out what the fragment and the screens do not have', () => {
+  useFooterLinks.mockReturnValue({ links: null });
+
+  renderFooter({ __typename: 'FooterModel', image: null, copyright: null });
 
   expect(screen.queryByRole('img')).toBeNull();
   expect(screen.queryByRole('list')).toBeNull();
