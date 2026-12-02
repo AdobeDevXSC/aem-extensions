@@ -39,8 +39,8 @@ const Screen = () => {
       .then(({ data }) => {
         if (data) {
           setConfiguration(data);
-          path = path !== '' ? path : data.configurationByPath.item.homePage._path;
-          sdk.runPersistedQuery(`wknd-shared/${pqs[context.version].screen}`, { path: path })
+          const screenPath = path !== '' ? path : data.configurationByPath.item.homePage._path;
+          sdk.runPersistedQuery(`wknd-shared/${pqs[context.version].screen}`, { path: screenPath })
             .then(({ data }) => {
               if (data) {
                 data.screen.body._metadata.stringMetadata.map((metadata) => {
