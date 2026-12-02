@@ -17,6 +17,21 @@ function sessionConfig() {
   return api;
 }
 
+// Explains a failed response with the reason AEM gave, and what to do about an expired or rejected token
+async function describeFailure(response) {
+  let reason = '';
+  try {
+    const body = await response.json();
+    reason = (body.detail || body.title || body.message || '').replace(/\.$/, '');
+  } catch {
+    reason = response.statusText;
+  }
+  const hint = response.status === 401 || response.status === 403
+    ? ' Your temporary access token may have expired. Save a new one on the landing page.'
+    : '';
+  return `AEM responded with ${response.status}${reason ? `: ${reason}` : ''}.${hint}`;
+}
+
 export function getAemConfig() {
   const api = sessionConfig();
   return api.requireConfig(api.appRootPath('pure-headless'));
@@ -24,10 +39,24 @@ export function getAemConfig() {
 
 // Initialize the AEM Headless Client for every call so a changed session takes effect immediately
 const aemHeadlessClient = {
-  runPersistedQuery(name, variables) {
+  async runPersistedQuery(name, variables) {
     const config = getAemConfig();
-    const client = new AEMHeadless(sessionConfig().clientOptions(config));
-    return client.runPersistedQuery(name, variables);
+    const options = sessionConfig().clientOptions(config);
+    const sessionFetch = options.fetch;
+    let failure;
+    // The SDK reduces an AEM error response to "[object Object]", so keep AEM's reason
+    options.fetch = async (...args) => {
+      const response = await sessionFetch(...args);
+      if (!response.ok) failure = await describeFailure(response.clone());
+      return response;
+    };
+
+    try {
+      return await new AEMHeadless(options).runPersistedQuery(name, variables);
+    } catch (e) {
+      if (failure) e.message = failure;
+      throw e;
+    }
   },
 
   // Experience fragment pages are read through the same proxy, with the session token.
