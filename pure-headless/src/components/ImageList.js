@@ -57,13 +57,18 @@ function ImageList({ content, config }) {
   const pageRefItems = items.filter((item) => item.__typename === 'PageRef');
   const { pageRefs, error } = usePageRefs(pageRefItems, walk);
 
-  if (error) return <Error errorMessage={error} />;
-
-  const pageType = items[items.length - 1]?.__typename;
-  const cards = pageType === 'AdventureModel'
-    ? items.filter((item) => item.__typename === 'AdventureModel')
-    : (pageRefs || []).map(({ json }, index) => experienceFragmentCard({ pageRef: pageRefItems[index], json }, content.style));
+  // Adventures, articles and experience fragments can be mixed; a reference AEM could not resolve is empty
+  const xfCards = new Map((pageRefs || []).map(({ json }, index) => [pageRefItems[index], experienceFragmentCard({ pageRef: pageRefItems[index], json }, content.style)]));
+  const cards = items
+    .map((item) => (item.__typename === 'PageRef' ? xfCards.get(item) : item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel' ? item : null))
+    .filter(Boolean);
   const uniqueCards = [...new Map(cards.map((card) => [card._path || card.path, card])).values()];
+
+  // The experience fragments are the only content of the list when they fail, so there is nothing else to show
+  if (error && !items.some((item) => item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel')) {
+    return <Error errorMessage={error} />;
+  }
+  if (error) console.error(error);
 
   const title = content._metadata.stringMetadata
     .filter((item) => item.name === 'title')
@@ -94,12 +99,11 @@ function ImageList({ content, config }) {
       {title && <h4>{title}</h4>}
       <i className="arrow left" onClick={(e) => scroll(e.target.nextElementSibling, position - 300)}></i>
       <div className="list" id="list-container-body" onScroll={containerChange}>
-        {pageType === 'AdventureModel' && uniqueCards.map((item) => (
-          <AdventureCard key={item._path} item={item} config={config} style={content.style} />
-        ))}
-        {pageType === 'PageRef' && uniqueCards.map((item) => (
-          <ExperienceFragmentCard key={item.path} item={item} config={config} />
-        ))}
+        {uniqueCards.map((item) => {
+          if (item.__typename === 'AdventureModel') return <AdventureCard key={item._path} item={item} config={config} style={content.style} />;
+          if (item.__typename === 'ArticleModel') return <ArticleCard key={item._path} item={item} style={content.style} />;
+          return <ExperienceFragmentCard key={item.path} item={item} config={config} />;
+        })}
       </div>
       <i className="arrow right" onClick={(e) => scroll(e.target.previousElementSibling, position + 300)}></i>
     </section>
@@ -136,6 +140,31 @@ function ExperienceFragmentCard({ item, config }) {
           </div>
         )}
       </Link>
+    </div>
+  );
+}
+
+function ArticleCard({ item, style }) {
+  const editorProps = {
+    'data-aue-resource': `urn:aemconnection:${item._path}/jcr:content/data/master`,
+    'data-aue-type': 'reference',
+    'data-aue-label': `${item.title} Article`,
+    'data-aue-behavior': 'component',
+  };
+  const author = [item.authorFragment?.firstName, item.authorFragment?.lastName].filter(Boolean).join(' ');
+  const grid = style === 'image-grid';
+
+  return (
+    <div className="list-item" {...editorProps}>
+      <Image
+        asset={item.featuredImage}
+        alt={item.title}
+        imageProps={{ itemProp: 'featuredImage' }}
+        width={grid ? 350 : 500}
+        height={grid ? 320 : 360}
+        imageSizes={adventureCardImageSizes} />
+      <span className="title" itemProp="title" itemType="text">{item.title}</span>
+      {author && <div className="details"><ul><li>{author}</li></ul></div>}
     </div>
   );
 }

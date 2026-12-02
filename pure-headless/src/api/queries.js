@@ -112,6 +112,27 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
                 }
               }
             }
+            ... on ArticleModel {
+              __typename
+              _path
+              title
+              slug
+              featuredImage {
+                ... on ImageRef {
+                  _dynamicUrl
+                  mimeType
+                  _authorUrl
+                  width
+                  height
+                }
+              }
+              authorFragment {
+                ... on AuthorModel {
+                  firstName
+                  lastName
+                }
+              }
+            }
           }
         }
         ... on TeaserModel {

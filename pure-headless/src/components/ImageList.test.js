@@ -6,7 +6,7 @@ import { usePageRefs } from '../api/usePersistedQueries';
 jest.mock('../api/usePersistedQueries', () => ({ usePageRefs: jest.fn() }));
 jest.mock('../api/aemHeadlessClient', () => ({
   addAemHost: (url) => (url.startsWith('/') ? `https://publish.example${url}` : url),
-  imageUrl: (image) => image._publishUrl,
+  imageUrl: (image) => image?._publishUrl,
 }));
 
 const metadata = { stringMetadata: [{ name: 'title', value: 'Recent Articles' }] };
@@ -66,4 +66,40 @@ test('shows the error of a failed page reference', () => {
   renderList({ style: 'image-grid', _metadata: metadata, imageListItems: [{ __typename: 'PageRef', _path: '/x' }] });
 
   expect(screen.getByRole('alert')).toHaveTextContent('failed with status 403');
+});
+
+test('lists articles with their image, title and author, without links', () => {
+  usePageRefs.mockReturnValue({ pageRefs: [] });
+
+  renderList({
+    style: 'slider-list',
+    _metadata: metadata,
+    imageListItems: [
+      { __typename: 'ArticleModel', _path: '/content/dam/wknd-shared/en/magazine/skitouring/skitouring', title: 'Ski Touring', featuredImage: { _publishUrl: 'https://publish.example/ski.jpg' }, authorFragment: { firstName: 'Ian', lastName: 'Provo' } },
+      {},
+    ],
+  });
+
+  expect(screen.getByText('Ski Touring')).toBeInTheDocument();
+  expect(screen.getByText('Ian Provo')).toBeInTheDocument();
+  expect(screen.getByAltText('Ski Touring')).toHaveAttribute('src', 'https://publish.example/ski.jpg');
+  expect(screen.queryByRole('link')).toBeNull();
+});
+
+test('keeps the articles when an experience fragment of the same list fails', () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  usePageRefs.mockReturnValue({ error: 'Request for /x.model.json failed with status 400.' });
+
+  renderList({
+    style: 'slider-list',
+    _metadata: metadata,
+    imageListItems: [
+      { __typename: 'PageRef', _path: '/content/experience-fragments/x' },
+      { __typename: 'ArticleModel', _path: '/content/dam/a', title: 'Still here', featuredImage: null },
+    ],
+  });
+
+  expect(screen.getByText('Still here')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).toBeNull();
+  log.mockRestore();
 });

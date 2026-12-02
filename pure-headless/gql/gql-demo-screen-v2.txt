@@ -1,14 +1,13 @@
 query ScreenByPath($path: String!) {
-  screen: screenByPath(_path: $path, _assetTransform: {format: PNG, preferWebp: true
-    }) {
+  screen: screenByPath(_path: $path, _assetTransform: {format: PNG, preferWebp: true}) {
     body: item {
       __typename
       _metadata {
         stringMetadata {
           name
           value
-          }
         }
+      }
       header {
         ... on HeaderModel {
           __typename
@@ -17,8 +16,8 @@ query ScreenByPath($path: String!) {
             stringMetadata {
               name
               value
-              }
             }
+          }
           banner {
             __typename
             ... on ImageRef {
@@ -27,8 +26,8 @@ query ScreenByPath($path: String!) {
               _dynamicUrl
               width
               height
-              }
             }
+          }
           navigationColor
           teaser {
             __typename
@@ -40,42 +39,42 @@ query ScreenByPath($path: String!) {
               __typename
               ... on AdventureModel {
                 _path
-                }
+              }
               ... on PageRef {
                 _path
                 _authorUrl
                 _publishUrl
-                }
               }
+            }
             asset {
               ... on MultimediaRef {
                 _authorUrl
                 format
                 _publishUrl
-                }
+              }
               ... on ImageRef {
                 _authorUrl
                 _dynamicUrl
                 mimeType
                 width
                 height
-                }
               }
+            }
             description {
               html
               plaintext
-              }
-            callToAction
             }
+            callToAction
           }
         }
+      }
       block {
         ... on PageRef {
           _path
           _authorUrl
           _publishUrl
           __typename
-          }
+        }
         ... on ImageListModel {
           _path
           style
@@ -84,8 +83,8 @@ query ScreenByPath($path: String!) {
             stringMetadata {
               value
               name
-              }
             }
+          }
           imageListItems {
             ... on PageRef {
               __typename
@@ -93,7 +92,7 @@ query ScreenByPath($path: String!) {
               _authorUrl
               _publishUrl
               type
-              }
+            }
             ... on AdventureModel {
               __typename
               _path
@@ -109,11 +108,32 @@ query ScreenByPath($path: String!) {
                   _authorUrl
                   width
                   height
-                  }
+                }
+              }
+            }
+            ... on ArticleModel {
+              __typename
+              _path
+              title
+              slug
+              featuredImage {
+                ... on ImageRef {
+                  _dynamicUrl
+                  mimeType
+                  _authorUrl
+                  width
+                  height
+                }
+              }
+              authorFragment {
+                ... on AuthorModel {
+                  firstName
+                  lastName
                 }
               }
             }
           }
+        }
         ... on TeaserModel {
           __typename
           _path
@@ -121,8 +141,8 @@ query ScreenByPath($path: String!) {
             stringMetadata {
               name
               value
-              }
             }
+          }
           title
           preTitle
           style
@@ -131,35 +151,35 @@ query ScreenByPath($path: String!) {
               _authorUrl
               format
               _publishUrl
-              }
+            }
             ... on ImageRef {
               _authorUrl
               _dynamicUrl
               mimeType
               width
               height
-              }
             }
+          }
           description {
             html
             plaintext
-            }
+          }
           callToAction
           callToActionLink: link {
             __typename
             ... on AdventureModel {
               __typename
               _path
-              }
+            }
             ... on PageRef {
               __typename
               _path
               _publishUrl
               _authorUrl
-              }
             }
           }
         }
       }
     }
   }
+}
