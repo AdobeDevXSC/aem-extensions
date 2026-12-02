@@ -11,13 +11,8 @@ import { useResponses } from '../api/responseLog';
 import { ConfigurationGQL, NavigationGQL, ScreenGQL } from '../api/queries';
 import './Flyout.css';
 
-const TABS = [
-  ['response', 'Response'],
-  ['payload', 'Request'],
-];
-
-// A collapsible block of code with a button that copies it
-function CodeBlock({ title, code }) {
+// A block of code with a label and a button that copies it
+function CodeBlock({ label, code }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -32,17 +27,18 @@ function CodeBlock({ title, code }) {
   };
 
   return (
-    <details className="code-block" open>
-      <summary>{title}</summary>
-      <button type="button" className="copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+    <div className="code-block">
+      <div className="code-header">
+        <span>{label}</span>
+        <button type="button" className="copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+      </div>
       <pre>{code}</pre>
-    </details>
+    </div>
   );
 }
 
-// Shows the persisted queries and the responses of the current page
+// Shows each persisted query of the current page next to its response
 function Flyout({ show, onClose }) {
-  const [view, setView] = useState('response');
   const responses = useResponses();
 
   useEffect(() => {
@@ -53,6 +49,11 @@ function Flyout({ show, onClose }) {
   }, [show, onClose]);
 
   const json = (value) => (value === undefined ? 'No response recorded yet.' : JSON.stringify(value, null, 2));
+  const queries = [
+    ['Screen', ScreenGQL, responses.screen],
+    ['Navigation', NavigationGQL, responses.navigation],
+    ['Configuration', ConfigurationGQL, responses.configuration],
+  ];
 
   return (
     <>
@@ -60,32 +61,18 @@ function Flyout({ show, onClose }) {
       <aside className="fly-out-gql" id="flyout" data-expanded={show} aria-hidden={!show} aria-label="GraphQL requests and responses">
         <div className="fly-out-top">
           <span className="fly-out-title">GraphQL</span>
-          <div className="button-group" role="tablist">
-            {TABS.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={view === id}
-                className={'tab' + (view === id ? ' selected' : '')}
-                onClick={() => setView(id)}>{label}</button>
-            ))}
-          </div>
           <button type="button" className="close" aria-label="Close" onClick={onClose}></button>
         </div>
         <div className="fly-out-body">
-          {view === 'payload' ? (
-            <section id="payload" className="payload content">
-              <CodeBlock title="Screen" code={ScreenGQL} />
-              <CodeBlock title="Navigation" code={NavigationGQL} />
-              <CodeBlock title="Configuration" code={ConfigurationGQL} />
+          {queries.map(([name, query, response]) => (
+            <section key={name} className="query">
+              <h3>{name}</h3>
+              <div className="query-panes">
+                <CodeBlock label="Request" code={query} />
+                <CodeBlock label="Response" code={json(response)} />
+              </div>
             </section>
-          ) : (
-            <section id="response" className="response content">
-              <CodeBlock title="Screen" code={json(responses.screen)} />
-              <CodeBlock title="Navigation" code={json(responses.navigation)} />
-            </section>
-          )}
+          ))}
         </div>
       </aside>
     </>

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import Flyout from './Flyout';
 import { recordResponse } from '../api/responseLog';
 
@@ -8,19 +8,24 @@ jest.mock('../api/queries', () => ({
   ConfigurationGQL: 'query Configuration',
 }));
 
-test('shows the recorded responses first and the requests on the other tab', () => {
+test('shows each query next to its response', () => {
   act(() => recordResponse('screen', { screen: { title: 'Home' } }));
 
   render(<Flyout show onClose={() => {}} />);
 
-  expect(screen.getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByText(/"title": "Home"/)).toBeInTheDocument();
-  expect(screen.getByText('No response recorded yet.')).toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole('tab', { name: 'Request' }));
-
-  expect(screen.getByText('query Screen')).toBeInTheDocument();
+  const section = screen.getByRole('heading', { name: 'Screen' }).closest('section');
+  expect(within(section).getByText('Request')).toBeInTheDocument();
+  expect(within(section).getByText('query Screen')).toBeInTheDocument();
+  expect(within(section).getByText('Response')).toBeInTheDocument();
+  expect(within(section).getByText(/"title": "Home"/)).toBeInTheDocument();
   expect(screen.getByText('query Configuration')).toBeInTheDocument();
+});
+
+test('says when a response has not been recorded yet', () => {
+  render(<Flyout show onClose={() => {}} />);
+
+  const section = screen.getByRole('heading', { name: 'Navigation' }).closest('section');
+  expect(within(section).getByText('No response recorded yet.')).toBeInTheDocument();
 });
 
 test('closes from the close button, the backdrop and the Escape key', () => {
@@ -48,9 +53,8 @@ test('is hidden and ignores Escape while closed', () => {
 test('copies a block of code', async () => {
   Object.assign(navigator, { clipboard: { writeText: jest.fn().mockResolvedValue() } });
   render(<Flyout show onClose={() => {}} />);
-  fireEvent.click(screen.getByRole('tab', { name: 'Request' }));
 
-  fireEvent.click(screen.getAllByRole('button', { name: 'Copy' })[1]);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Copy' })[2]);
 
   expect(navigator.clipboard.writeText).toHaveBeenCalledWith('query Navigation');
   expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();

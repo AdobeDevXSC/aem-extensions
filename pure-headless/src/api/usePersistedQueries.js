@@ -70,6 +70,7 @@ function useAsync(load, key) {
 
 async function fetchConfiguration() {
   const data = await fetchPersistedQuery(getQueries().configuration, { path: getConfigurationPath() });
+  recordResponse('configuration', data);
   const item = data?.configurationByPath?.item;
   if (!item) throw new Error(`Cannot find the configuration at ${getConfigurationPath()}`);
   return item;
