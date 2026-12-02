@@ -213,24 +213,7 @@ export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
           _path
         }
       }
-      footer {
-        ... on FooterModel {
-          __typename
-          _path
-          copyright
-          image {
-            ... on ImageRef {
-              _path
-              _authorUrl
-              _publishUrl
-              _dynamicUrl
-              mimeType
-              width
-              height
-            }
-          }
-        }
-      }
+      copyright
       siteLogo {
         ... on ImageRef {
           _authorUrl

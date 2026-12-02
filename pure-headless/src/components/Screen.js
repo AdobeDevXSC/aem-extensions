@@ -48,8 +48,7 @@ function Screen() {
         ))}
       </div>
       <footer>
-        {configuration.footer &&
-          <Delayed waitBeforeShow={1200}><Footer footer={configuration.footer} config={configuration} /></Delayed>}
+        <Delayed waitBeforeShow={1200}><Footer config={configuration} /></Delayed>
       </footer>
     </>
   );

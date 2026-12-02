@@ -8,7 +8,7 @@ jest.mock('./Header', () => ({ content }) => <header data-testid="header">{conte
 jest.mock('./Footer', () => () => <footer data-testid="footer-content" />);
 jest.mock('./ModelManager', () => ({ content }) => <section>{content.title}</section>);
 
-const configuration = { footer: { copyright: '© WKND' } };
+const configuration = { copyright: '© WKND' };
 const body = {
   header: { name: 'Header' },
   block: [{ __typename: 'TeaserModel', title: 'Featured' }, null, { __typename: 'ImageListModel', title: 'List' }],

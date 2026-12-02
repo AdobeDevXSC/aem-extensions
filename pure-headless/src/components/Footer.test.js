@@ -11,20 +11,19 @@ beforeEach(() => {
   useFooterLinks.mockReturnValue({ links: [] });
 });
 
-const footer = {
-  __typename: 'FooterModel',
+const config = {
   copyright: '© WKND Adventures. All rights reserved.',
-  image: { _path: '/content/dam/gql-demo-template/site/configuration/wknd_logo_light.png' },
+  siteLogo: { _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/wknd_logo_light.png' },
 };
 
-function renderFooter(content) {
-  return render(<MemoryRouter><Footer footer={content} config={{}} /></MemoryRouter>);
+function renderFooter(configuration) {
+  return render(<MemoryRouter><Footer config={configuration} /></MemoryRouter>);
 }
 
-test('shows the logo from Publish and the copyright', () => {
-  renderFooter(footer);
+test('shows the logo of the configuration from Publish, and the copyright', () => {
+  renderFooter(config);
 
-  expect(screen.getByAltText('WKND logo')).toHaveAttribute('src', 'https://publish-demo.example/content/dam/gql-demo-template/site/configuration/wknd_logo_light.png');
+  expect(screen.getByAltText('WKND logo')).toHaveAttribute('src', 'https://publish-demo.example/adobe/dynamicmedia/deliver/dm-aid--1/wknd_logo_light.png');
   expect(screen.getByText('© WKND Adventures. All rights reserved.')).toBeInTheDocument();
 });
 
@@ -36,16 +35,16 @@ test('links to the screens that have a position in the footer', () => {
     ],
   });
 
-  renderFooter(footer);
+  renderFooter(config);
 
   expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Magazine', 'FAQ']);
   expect(screen.getByRole('link', { name: 'Magazine' })).toHaveAttribute('href', '/site/en/magazine/magazine');
 });
 
-test('leaves out what the fragment and the screens do not have', () => {
+test('leaves out what the configuration and the screens do not have', () => {
   useFooterLinks.mockReturnValue({ links: null });
 
-  renderFooter({ __typename: 'FooterModel', image: null, copyright: null });
+  renderFooter({ siteLogo: null, copyright: null });
 
   expect(screen.queryByRole('img')).toBeNull();
   expect(screen.queryByRole('list')).toBeNull();

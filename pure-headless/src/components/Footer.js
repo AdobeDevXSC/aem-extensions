@@ -13,11 +13,11 @@ import { getProject } from '../settings';
 import { linkManager } from '../utils/path';
 import './Footer.css';
 
-// The site footer: the logo and copyright of the Footer content fragment of the configuration,
-// and the links to the screens that have a position in the footer
-function Footer({ footer, config }) {
+// The site footer, like the header: the logo and the copyright come from the configuration,
+// and the links are the screens that have a position in the footer
+function Footer({ config }) {
   const { links } = useFooterLinks();
-  const logo = imageUrl(footer.image);
+  const logo = imageUrl(config.siteLogo);
 
   return (
     <>
@@ -28,10 +28,10 @@ function Footer({ footer, config }) {
             {links.map(({ name, path }) => <li key={path}><Link to={linkManager(path, config)}>{name}</Link></li>)}
           </ul>
         )}
-        {footer.copyright && (
+        {config.copyright && (
           <>
             <hr />
-            <p className="copyright">{footer.copyright}</p>
+            <p className="copyright">{config.copyright}</p>
           </>
         )}
       </div>
