@@ -7,9 +7,12 @@ beforeEach(() => {
 });
 
 test('serves the image of an asset from Publish', () => {
-  render(<Image asset={{ _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/a.png' }} alt="Logo" />);
+  render(<Image asset={{ _path: '/content/dam/logo.png', _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/a.webp' }} alt="Logo" />);
 
-  expect(screen.getByAltText('Logo')).toHaveAttribute('src', 'https://publish-demo.example/adobe/dynamicmedia/deliver/dm-aid--1/a.png');
+  const image = screen.getByAltText('Logo');
+  expect(image).toHaveAttribute('src', 'https://publish-demo.example/content/dam/logo.png');
+  expect(image).not.toHaveAttribute('srcset');
+  expect(image).not.toHaveAttribute('sizes');
 });
 
 test.each([

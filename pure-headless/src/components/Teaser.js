@@ -11,7 +11,6 @@ import Video from './Video';
 import Image from './Image';
 import TextWithPlaceholders from './TextWithPlaceholders';
 import { linkManager } from '../utils/path';
-import { heroImageSizes, teaserImageSizes } from '../utils/imageSizes';
 import './Teaser.css';
 
 const assetProps = {
@@ -38,7 +37,7 @@ function Teaser({ content, config, component = true }) {
         <div className="container">
           {asset && Object.prototype.hasOwnProperty.call(asset, 'format')
             ? <Video content={asset} />
-            : <Image imageProps={assetProps} asset={asset} alt={content.title} imageSizes={style === 'hero' ? heroImageSizes : teaserImageSizes} />}
+            : <Image imageProps={assetProps} asset={asset} alt={content.title} />}
           <div className="content-block">
             {content.title && style === 'hero' && (
               <h1 data-aue-prop="title" data-aue-type="text" data-aue-label="Title">{content.title}</h1>

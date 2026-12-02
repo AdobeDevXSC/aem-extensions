@@ -15,7 +15,7 @@ const DEFAULT_PLACEHOLDERS_URL = 'https://1154643-geoipplaceholders.adobeio-stat
 
 // Maps the app version to the persisted queries it runs.
 export const persistedQueries = {
-  v1: { screen: 'gql-demo-screen-v2', configuration: 'gql-demo-configuration' },
+  v1: { screen: 'gql-demo-screen', configuration: 'gql-demo-configuration' },
   v2: { screen: 'gql-demo-screen-v3', configuration: 'gql-demo-configuration' },
 };
 

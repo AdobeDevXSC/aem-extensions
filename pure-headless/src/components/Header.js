@@ -10,7 +10,6 @@ import Navigation from './Navigation';
 import ModelManager from './ModelManager';
 import Image from './Image';
 import Delayed from './Delayed';
-import { bannerImageSizes } from '../utils/imageSizes';
 import './Header.css';
 
 function Header({ content, config, className }) {
@@ -24,7 +23,7 @@ function Header({ content, config, className }) {
       <Delayed><Navigation className={content.navigationColor} config={config} /></Delayed>
       {teaser && <ModelManager content={teaser} config={config} />}
       {content.banner && !content.teaser &&
-        <Image asset={content.banner} alt="Banner Image" imageSizes={bannerImageSizes} height={400} />}
+        <Image asset={content.banner} alt="Banner Image" height={400} />}
     </header>
   );
 }

@@ -54,6 +54,24 @@ test('leaves out the author when the article has none', () => {
   expect(screen.getByTestId('header')).toHaveTextContent('Ski Touring |');
 });
 
+test('serves the author portrait from its original asset path', () => {
+  window.WkndSessionConfig.save({ aemHost: 'https://author-demo.example', graphqlEndpoint: 'wknd-shared', authToken: 'token' }, '/');
+  useArticle.mockReturnValue({
+    configuration: {},
+    article: {
+      ...article,
+      authorFragment: {
+        ...article.authorFragment,
+        profilePicture: { _path: '/content/dam/portrait.jpg', _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/portrait.webp' },
+      },
+    },
+  });
+
+  renderArticle();
+
+  expect(screen.getByAltText('Sofia Sjöberg')).toHaveAttribute('src', 'https://publish-demo.example/content/dam/portrait.jpg');
+});
+
 test('shows the error of a failed request', () => {
   useArticle.mockReturnValue({ error: 'Cannot find the article at /x' });
 

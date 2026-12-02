@@ -13,8 +13,6 @@ import Error from './Error';
 import { addAemHost } from '../api/aemHeadlessClient';
 import { usePageRefs } from '../api/usePersistedQueries';
 import { linkManager } from '../utils/path';
-import { sizes } from '../utils/responsive-image';
-import { adventureCardImageSizes, listImageSizes } from '../utils/imageSizes';
 import brokenImage from '../media/broken.jpg';
 import './ImageList.css';
 
@@ -32,11 +30,9 @@ function experienceFragmentCard({ pageRef, json }, style) {
   const source = json.image || json.contentfragment?.[':items']?.par1?.[':items']?.image || json.contentfragment?.[':items']?.par2?.[':items']?.image;
   let image = { src: brokenImage };
   if (source?.src) {
-    const srcset = (source.srcset || '').split(',').filter(Boolean).map((item) => addAemHost(item.trim()));
     image = {
       ...source,
-      srcset: srcset.join(','),
-      src: srcset[0]?.endsWith('300w') ? srcset[0].split(' ')[0] : addAemHost(source.src),
+      src: addAemHost(source.src),
     };
   }
 
@@ -126,10 +122,8 @@ function ExperienceFragmentCard({ item, config }) {
           src={item.image.src}
           loading="lazy"
           alt={item.image.alt || 'list image'}
-          srcSet={item.image.srcset}
           width="500"
-          height="333"
-          sizes={sizes(listImageSizes)} />
+          height="333" />
       </picture>
       <Link to={linkManager(item.path, config)} name={item.title.text || item.name}>
         <span className="title" {...item.title.props}>{item.title.text || item.name}</span>
@@ -163,8 +157,7 @@ function ArticleCard({ item, style }) {
           alt={item.title}
           imageProps={{ itemProp: 'featuredImage' }}
           width={grid ? 350 : 500}
-          height={grid ? 320 : 360}
-          imageSizes={adventureCardImageSizes} />
+          height={grid ? 320 : 360} />
         <div className="article-card-caption">
           <span className="title" itemProp="title" itemType="text">{item.title}</span>
           {author && <span className="author">{author}</span>}
@@ -189,8 +182,7 @@ function AdventureCard({ item, config, style }) {
       alt={item.title}
       imageProps={{ itemProp: 'primaryImage' }}
       width={grid ? 350 : 500}
-      height={grid ? 320 : 360}
-      imageSizes={adventureCardImageSizes} />
+      height={grid ? 320 : 360} />
   );
 
   if (grid) {

@@ -15,16 +15,17 @@ test('images are served from the Publish host of the Author connection', () => {
   expect(addAemHost('https://cdn.example/a.jpg')).toBe('https://cdn.example/a.jpg');
 });
 
-test('image references are resolved by path, dynamic URL, then Publish or Author URL', () => {
+test('images use original asset paths and support legacy Publish or Author URLs', () => {
   expect(imageUrl({ _path: '/content/dam/a.jpg', _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/a.jpg' }))
     .toBe('https://publish-demo.example/content/dam/a.jpg');
   expect(imageUrl({ _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/a.jpg', _authorUrl: 'https://author-demo.example/content/dam/a.jpg' }))
-    .toBe('https://publish-demo.example/adobe/dynamicmedia/deliver/dm-aid--1/a.jpg');
+    .toBe('https://publish-demo.example/content/dam/a.jpg');
   expect(imageUrl({ _authorUrl: 'https://author-demo.example/content/dam/a.jpg' }))
     .toBe('https://publish-demo.example/content/dam/a.jpg');
   expect(imageUrl({ _publishUrl: 'https://publish-demo.example/content/dam/p.jpg', _authorUrl: 'https://author-demo.example/content/dam/a.jpg' }))
     .toBe('https://publish-demo.example/content/dam/p.jpg');
   expect(imageUrl(null)).toBeUndefined();
+  expect(imageUrl({ _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/a.webp' })).toBeUndefined();
 });
 
 test('page references are read from their model.json', () => {

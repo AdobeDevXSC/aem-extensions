@@ -83,7 +83,6 @@ export function addAemHost(url) {
 export function imageUrl(image) {
   if (!image) return undefined;
   if (image._path) return addAemHost(image._path);
-  if (image._dynamicUrl) return addAemHost(image._dynamicUrl);
   return image._publishUrl || image._authorUrl?.replace('://author-', '://publish-');
 }
 

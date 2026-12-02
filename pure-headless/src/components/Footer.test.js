@@ -13,7 +13,7 @@ beforeEach(() => {
 
 const config = {
   copyright: '© WKND Adventures. All rights reserved.',
-  siteLogo: { _dynamicUrl: '/adobe/dynamicmedia/deliver/dm-aid--1/wknd_logo_light.png' },
+  siteLogo: { _path: '/content/dam/wknd_logo_light.png' },
 };
 
 function renderFooter(configuration) {
@@ -23,7 +23,7 @@ function renderFooter(configuration) {
 test('shows the logo of the configuration from Publish, and the copyright', () => {
   renderFooter(config);
 
-  expect(screen.getByAltText('WKND logo')).toHaveAttribute('src', 'https://publish-demo.example/adobe/dynamicmedia/deliver/dm-aid--1/wknd_logo_light.png');
+  expect(screen.getByAltText('WKND logo')).toHaveAttribute('src', 'https://publish-demo.example/content/dam/wknd_logo_light.png');
   expect(screen.getByText('© WKND Adventures. All rights reserved.')).toBeInTheDocument();
 });
 

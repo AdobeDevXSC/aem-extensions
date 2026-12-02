@@ -7,11 +7,10 @@ accordance with the terms of the Adobe license agreement accompanying
 it.
 */
 import { imageUrl } from '../api/aemHeadlessClient';
-import { srcSet, sizes } from '../utils/responsive-image';
 import brokenImage from '../media/broken.jpg';
 import './Image.css';
 
-function Image({ asset, alt = 'WKND image', imageProps = {}, width, height, imageSizes }) {
+function Image({ asset, alt = 'WKND image', imageProps = {}, width, height }) {
   const src = imageUrl(asset);
 
   // An asset that is missing, or that AEM could not resolve to an image, has no URL
@@ -31,8 +30,6 @@ function Image({ asset, alt = 'WKND image', imageProps = {}, width, height, imag
         src={src}
         width={width || asset.width || ''}
         height={height || asset.height || ''}
-        srcSet={srcSet(src, imageSizes)}
-        sizes={sizes(imageSizes)}
         {...imageProps}
       />
     </picture>

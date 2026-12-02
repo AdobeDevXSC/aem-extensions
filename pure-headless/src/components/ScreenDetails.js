@@ -17,13 +17,9 @@ import { useAdventure } from '../api/usePersistedQueries';
 import { useDocumentTitle } from '../utils/useDocumentTitle';
 import './ScreenDetails.css';
 
-// The background of a tab is an image of the configuration, in the 900px rendition when it is not served by Dynamic Media.
-function tabBackground(image, configuration) {
-  if (!image) return {};
-  const url = image._dynamicUrl
-    ? imageUrl(image)
-    : `${imageUrl(image)}/jcr:content/renditions/${configuration.renditionsConfiguration[900]}`;
-  return { backgroundImage: `url("${url}")` };
+function tabBackground(image) {
+  const url = imageUrl(image);
+  return url ? { backgroundImage: `url("${url}")` } : {};
 }
 
 // The hero of an adventure is made of its primary image, title and first sentence
@@ -85,7 +81,7 @@ function ScreenDetails() {
           <div>
             <div className="tab">
               {tabs.map(([label, html, image], index) => (
-                <div key={label} className={`item item-${index + 1}`} style={tabBackground(image, configuration)}>
+                <div key={label} className={`item item-${index + 1}`} style={tabBackground(image)}>
                   <div>
                     <span>{label}</span>
                     <div className="inner-text" dangerouslySetInnerHTML={{ __html: html }} />

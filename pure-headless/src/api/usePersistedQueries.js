@@ -126,8 +126,8 @@ export function useAdventure(path) {
   const { data, error } = useAsync(async () => {
     const configuration = await fetchConfiguration();
     const overlap = findOverlap(configuration.adventuresHome, path);
-    const version = localStorage.getItem('rda') === 'v1' ? 'v1' : 'v2';
-    const adventureData = await fetchPersistedQuery(`gql-demo-adventure-${version}`, {
+    const query = localStorage.getItem('rda') === 'v1' ? 'gql-demo-adventure-v1' : 'gql-demo-adventure';
+    const adventureData = await fetchPersistedQuery(query, {
       path: configuration.adventuresHome + path.replace(overlap, ''),
     });
     return { configuration, adventure: adventureData.adventureByPath.item };

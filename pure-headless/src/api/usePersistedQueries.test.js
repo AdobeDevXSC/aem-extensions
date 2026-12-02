@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import AEMHeadless from '@adobe/aem-headless-client-js';
 import { recordResponse } from './responseLog';
-import { useArticle, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
+import { useAdventure, useArticle, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
 
 jest.mock('@adobe/aem-headless-client-js', () => jest.fn());
 jest.mock('./responseLog', () => ({ recordResponse: jest.fn() }));
@@ -41,7 +41,7 @@ test('screen queries use the proxy with the session token and namespace', async 
     path: '/content/dam/gql-demo-template/site/configuration/configuration',
   });
   // without a path, the screen is the home page of the configuration
-  expect(runPersistedQuery).toHaveBeenNthCalledWith(2, 'session-namespace/gql-demo-screen-v2', {
+  expect(runPersistedQuery).toHaveBeenNthCalledWith(2, 'session-namespace/gql-demo-screen', {
     path: '/content/dam/gql-demo-template/site/en/home/home',
   });
   expect(result.current.title).toBe('Home');
@@ -59,8 +59,29 @@ test('the configured project and version select the content and the queries', as
   expect(runPersistedQuery).toHaveBeenNthCalledWith(1, 'session-namespace/gql-demo-configuration', {
     path: '/content/dam/my-site/site/configuration/configuration',
   });
+
   expect(runPersistedQuery).toHaveBeenNthCalledWith(2, 'session-namespace/gql-demo-screen-v3', {
     path: '/content/dam/my-site/site/en/about',
+  });
+});
+
+test.each([
+  [null, 'gql-demo-adventure'],
+  ['v1', 'gql-demo-adventure-v1'],
+])('adventure queries use %s mode with the expected endpoint', async (mode, query) => {
+  if (mode) localStorage.setItem('rda', mode);
+  const adventure = { title: 'Bali Surf Camp' };
+  runPersistedQuery
+    .mockResolvedValueOnce({ data: {
+      configurationByPath: { item: { adventuresHome: '/content/dam/gql-demo-template/en/adventures' } },
+    } })
+    .mockResolvedValueOnce({ data: { adventureByPath: { item: adventure } } });
+
+  const { result } = renderHook(() => useAdventure('/gql-demo-template/en/adventures/bali-surf-camp/bali-surf-camp'));
+
+  await waitFor(() => expect(result.current.adventure).toBe(adventure));
+  expect(runPersistedQuery).toHaveBeenLastCalledWith(`session-namespace/${query}`, {
+    path: '/content/dam/gql-demo-template/en/adventures/bali-surf-camp/bali-surf-camp',
   });
 });
 

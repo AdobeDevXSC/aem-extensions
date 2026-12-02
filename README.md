@@ -63,6 +63,18 @@ Install with `npm ci` in that folder; for local `npm start`, open it once with
 `npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
 persisted query definitions the app expects under the namespace.
 
+Like React and Next.js, pure-headless serves original image assets from AEM
+Publish using their `_path`, without WebP transforms or generated rendition
+URLs. This applies to heroes, cards, logos, author portraits, and tab backgrounds.
+Older persisted queries returning only `_authorUrl` or `_publishUrl` remain
+supported; the query definitions in `pure-headless/gql/` now request `_path`.
+
+The default pure-headless screen and adventure queries are
+`wknd-shared/gql-demo-screen` and `wknd-shared/gql-demo-adventure`. Their AEM
+nodes live under `/conf/wknd-shared/settings/graphql/persistentQueries`.
+The optional `version=v2` screen mode still uses `gql-demo-screen-v3`, and
+the legacy `rda=v1` adventure mode still uses `gql-demo-adventure-v1`.
+
 Adventure grids use responsive three-, two-, and single-column layouts, with
 fully linked image cards, activity badges, and trip details. Hover effects respect
 the browser's reduced-motion preference, and keyboard focus is visibly outlined.

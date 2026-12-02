@@ -24,14 +24,14 @@ This demo out of the box depends on WKND Site being installed and having the nam
 
 ![References](./public/references.png)
 
-### Assets & Renditions
+### Images
 
-Its important that you decide on what renditions you are using.  If you want to use webp renditions then you need to apply the GQL Demo present to all assets in reference demo assets before publishing.  If you would rather use default renditions then within the configuration fragment update the rendition data item to the JSON block below.
-
-``{
-  "1280": "cq5dam.web.1280.1280.jpeg",
-  "319": "cq5dam.thumbnail.319.319.png",
-}``
+Images use the original asset `_path` on AEM Publish, matching the React and
+Next.js apps. No WebP presets, generated image renditions, or rendition
+configuration are required. The persisted query definitions in [gql/](./gql/)
+request image `_path` fields without asset transforms. Existing queries that
+return `_authorUrl` or `_publishUrl` also work; Author image URLs are served
+from the corresponding Publish host.
 
 ### Authentication
 

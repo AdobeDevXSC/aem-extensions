@@ -1,6 +1,6 @@
 // GraphQL text of the persisted queries, shown for reference in the "View GraphQL" flyout.
 export const ScreenGQL = `query ScreenByPath($path: String!) {
-  screen: screenByPath(_path: $path, _assetTransform: {format: PNG, preferWebp: true}) {
+  screen: screenByPath(_path: $path) {
     body: item {
       __typename
       _metadata {
@@ -24,7 +24,7 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
             ... on ImageRef {
               mimeType
               _authorUrl
-              _dynamicUrl
+              _path
               width
               height
             }
@@ -58,7 +58,7 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
               }
               ... on ImageRef {
                 _authorUrl
-                _dynamicUrl
+                _path
                 mimeType
                 width
                 height
@@ -107,7 +107,7 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
               tripLength
               primaryImage {
                 ... on ImageRef {
-                  _dynamicUrl
+                  _path
                   mimeType
                   _authorUrl
                   width
@@ -122,7 +122,7 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
               slug
               featuredImage {
                 ... on ImageRef {
-                  _dynamicUrl
+                  _path
                   mimeType
                   _authorUrl
                   width
@@ -158,7 +158,7 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
             }
             ... on ImageRef {
               _authorUrl
-              _dynamicUrl
+              _path
               mimeType
               width
               height
@@ -214,7 +214,6 @@ export const NavigationGQL = `query ScreenList($locale: String!) {
 export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
   configurationByPath(
     _path: $path
-    _assetTransform: {format: PNG, preferWebp: true}
   ) {
     item {
       adventuresHome
@@ -227,25 +226,24 @@ export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
       siteLogo {
         ... on ImageRef {
           _authorUrl
-          _dynamicUrl
+          _path
         }
       }
-      renditionsConfiguration
       overview {
         ... on ImageRef {
-          _dynamicUrl
+          _path
           _authorUrl
         }
       }
       itinerary {
         ... on ImageRef {
-          _dynamicUrl
+          _path
           _authorUrl
         }
       }
       whatToBring {
         ... on ImageRef {
-          _dynamicUrl
+          _path
           _authorUrl
         }
       }
@@ -263,11 +261,11 @@ query ($articlePath: String!) {
       title
       slug
       main { json }
-      featuredImage { _dynamicUrl }
+      featuredImage { _path }
       authorFragment {
         firstName
         lastName
-        profilePicture { _dynamicUrl }
+        profilePicture { _path }
       }
     }
   }

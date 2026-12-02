@@ -53,10 +53,10 @@ test('renders the header and the blocks of the screen, and sets the title', asyn
 });
 
 test('renders the error of a failed request', () => {
-  useScreen.mockReturnValue({ error: 'Error with gql-demo-screen-v2 request' });
+  useScreen.mockReturnValue({ error: 'Error with gql-demo-screen request' });
 
   renderScreen('/');
 
-  expect(screen.getByRole('alert')).toHaveTextContent('Error with gql-demo-screen-v2 request');
+  expect(screen.getByRole('alert')).toHaveTextContent('Error with gql-demo-screen request');
   expect(screen.getByText('Configure Settings')).toHaveAttribute('href', '../');
 });

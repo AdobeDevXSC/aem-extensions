@@ -1,7 +1,6 @@
 query ScreenByPath($path: String!) {
   screen: screenByPath(
     _path: $path
-    _assetTransform: {format: PNG, preferWebp: true}
   ) {
     body: item {
       __typename
@@ -32,7 +31,7 @@ query ScreenByPath($path: String!) {
             ... on ImageRef {
               mimeType
               _authorUrl
-              _dynamicUrl
+              _path
               width
               height
             }
@@ -63,7 +62,7 @@ query ScreenByPath($path: String!) {
               }
               ... on ImageRef {
                 _authorUrl
-                _dynamicUrl
+                _path
                 mimeType
                 width
                 height
@@ -124,7 +123,7 @@ query ScreenByPath($path: String!) {
               tripLength
               primaryImage {
                 ... on ImageRef {
-                  _dynamicUrl
+                  _path
                   mimeType
                   _authorUrl
                   width
@@ -160,7 +159,7 @@ query ScreenByPath($path: String!) {
             }
             ... on ImageRef {
               _authorUrl
-              _dynamicUrl
+              _path
               mimeType
               width
               height

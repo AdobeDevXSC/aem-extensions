@@ -81,8 +81,8 @@ test('builds the cards of experience fragments with images from Publish', () => 
   expect(screen.getByText('Guide to LA Skateparks')).toBeInTheDocument();
   expect(screen.getByText('Writer')).toBeInTheDocument();
   const image = screen.getByAltText('A skatepark');
-  expect(image).toHaveAttribute('src', 'https://publish.example/content/dam/guide-300.jpg');
-  expect(image).toHaveAttribute('srcset', 'https://publish.example/content/dam/guide-300.jpg 300w,https://publish.example/content/dam/guide-600.jpg 600w');
+  expect(image).toHaveAttribute('src', 'https://publish.example/content/dam/guide.jpg');
+  expect(image).not.toHaveAttribute('srcset');
 });
 
 test('shows the error of a failed page reference', () => {
