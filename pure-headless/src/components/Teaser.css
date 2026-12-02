@@ -103,13 +103,23 @@ header .hero {
 }
 
 .teaser.featured>.container>.content-block {
-  max-width: 500px;
+  max-width: 560px;
   padding: 0 22px 22px;
 }
 
+.teaser.featured>.container>.content-block h2 {
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.2;
+}
+
+.teaser.featured>.container>.content-block h5 {
+  font-size: clamp(15px, 3.4vw, 18px);
+  letter-spacing: .04em;
+}
+
 .teaser.featured>.container>.content-block p {
-  font-size: 3vw;
-  line-height: 1.5;
+  font-size: clamp(16px, 4vw, 20px);
+  line-height: 1.6;
   margin: 16px 0 13.5px;
   text-align: justify;
 }
@@ -135,8 +145,16 @@ header .hero {
     max-width: 1430px;
   }
 
+  .teaser.featured>.container>.content-block h2 {
+    font-size: clamp(34px, 3.2vw, 46px);
+  }
+
+  .teaser.featured>.container>.content-block h5 {
+    font-size: clamp(16px, 1.3vw, 19px);
+  }
+
   .teaser.featured>.container>.content-block p {
-    font-size: 1vw;
+    font-size: clamp(17px, 1.5vw, 21px);
     text-align: left;
   }
 }

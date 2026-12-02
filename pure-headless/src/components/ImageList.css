@@ -251,15 +251,15 @@ it.
   padding: 0;
   background: none;
   color: #fff;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.25;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
 }
 
 .list-container .article-card .article-card-caption .author {
-  color: rgba(255, 255, 255, .85);
-  font-size: 13px;
+  color: rgba(255, 255, 255, .9);
+  font-size: 15px;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
