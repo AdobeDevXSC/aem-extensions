@@ -1,17 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ImageList from './ImageList';
-import { useArticles, usePageRefs } from '../api/usePersistedQueries';
+import { usePageRefs } from '../api/usePersistedQueries';
 
-jest.mock('../api/usePersistedQueries', () => ({ usePageRefs: jest.fn(), useArticles: jest.fn() }));
+jest.mock('../api/usePersistedQueries', () => ({ usePageRefs: jest.fn() }));
 jest.mock('../api/aemHeadlessClient', () => ({
   addAemHost: (url) => (url.startsWith('/') ? `https://publish.example${url}` : url),
   imageUrl: (image) => image?._publishUrl,
 }));
 
 const metadata = { stringMetadata: [{ name: 'title', value: 'Recent Articles' }] };
-
-beforeEach(() => useArticles.mockReturnValue({ articles: [] }));
 
 function renderList(content) {
   return render(<MemoryRouter><ImageList content={content} config={{}} /></MemoryRouter>);
@@ -86,24 +84,6 @@ test('lists articles with their image, title and author, linked to the article p
   expect(screen.getByText('Ian Provo')).toBeInTheDocument();
   expect(screen.getByAltText('Ski Touring')).toHaveAttribute('src', 'https://publish.example/ski.jpg');
   expect(screen.getByRole('link', { name: /Ski Touring/ })).toHaveAttribute('href', '/article/content/dam/wknd-shared/en/magazine/skitouring/skitouring');
-});
-
-test('lists every article of the magazine in a list of articles', () => {
-  usePageRefs.mockReturnValue({ pageRefs: [] });
-  useArticles.mockReturnValue({ articles: [
-    { __typename: 'ArticleModel', _path: '/a/one', title: 'One' },
-    { __typename: 'ArticleModel', _path: '/a/two', title: 'Two' },
-  ] });
-
-  renderList({
-    style: 'slider-list',
-    _metadata: metadata,
-    imageListItems: [{ __typename: 'ArticleModel', _path: '/a/one', title: 'One' }],
-  });
-
-  expect(useArticles).toHaveBeenCalledWith(true);
-  expect(screen.getByText('One')).toBeInTheDocument();
-  expect(screen.getByText('Two')).toBeInTheDocument();
 });
 
 test('keeps the articles when an experience fragment of the same list fails', () => {

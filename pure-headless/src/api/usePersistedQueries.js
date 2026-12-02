@@ -177,22 +177,6 @@ export function useNavigation(locale = 'en') {
 }
 
 /**
- * Calls the 'gql-demo-articles' persisted query for every article of the magazine.
- *
- * @param {Boolean} enabled whether the articles are needed
- * @returns the articles, once loaded
- */
-export function useArticles(enabled) {
-  const { data, error } = useAsync(async () => {
-    if (!enabled) return [];
-    const articleData = await fetchPersistedQuery('gql-demo-articles');
-    return articleData?.articleList?.items || [];
-  }, String(enabled));
-
-  return { articles: data, error };
-}
-
-/**
  * Reads the experience fragment pages of page references, following `walk` through their ':items'.
  * The results are in the order of `pageRefs`.
  */

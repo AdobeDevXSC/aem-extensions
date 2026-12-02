@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import Image from './Image';
 import Error from './Error';
 import { addAemHost } from '../api/aemHeadlessClient';
-import { useArticles, usePageRefs } from '../api/usePersistedQueries';
+import { usePageRefs } from '../api/usePersistedQueries';
 import { linkManager } from '../utils/path';
 import { sizes } from '../utils/responsive-image';
 import { adventureCardImageSizes, listImageSizes } from '../utils/imageSizes';
@@ -53,12 +53,7 @@ function experienceFragmentCard({ pageRef, json }, style) {
 
 function ImageList({ content, config }) {
   const [position, setPosition] = useState(0);
-  const listed = content.imageListItems;
-  const { articles, error: articlesError } = useArticles(listed.some((item) => item.__typename === 'ArticleModel'));
-  // A list of articles shows every article of the magazine, not only the referenced ones
-  const items = articles?.length
-    ? listed.flatMap((item) => (item.__typename === 'ArticleModel' ? [] : [item])).concat(articles)
-    : listed;
+  const items = content.imageListItems;
   const pageRefItems = items.filter((item) => item.__typename === 'PageRef');
   const { pageRefs, error } = usePageRefs(pageRefItems, walk);
 
@@ -74,7 +69,6 @@ function ImageList({ content, config }) {
     return <Error errorMessage={error} />;
   }
   if (error) console.error(error);
-  if (articlesError) console.error(articlesError);
 
   const title = content._metadata.stringMetadata
     .filter((item) => item.name === 'title')
