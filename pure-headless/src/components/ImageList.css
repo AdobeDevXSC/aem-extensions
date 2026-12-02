@@ -13,8 +13,9 @@ it.
 .image-grid .list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 90px 16px;
+  padding-left: 35px;
 }
 
 .image-grid>.list .list-item {
@@ -31,7 +32,7 @@ it.
 }
 
 .image-grid>.list .list-item .title {
-  font-size: 16px;
+  font-size: 22px;
   color: #000;
 }
 
@@ -40,7 +41,7 @@ it.
 }
 
 .image-grid>.list .list-item .details {
-  font-size: 12px;
+  font-size: 16px;
   line-height: .5px;
   color: #696969;
 }
