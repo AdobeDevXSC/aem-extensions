@@ -98,7 +98,7 @@ export function useScreen(path) {
 }
 
 /**
- * Calls the 'gql-demo-configuration' and 'gql-demo-article' persisted queries.
+ * Calls the 'gql-demo-configuration' and 'article-by-path' persisted queries.
  *
  * @param {String} path the article's content fragment path
  * @returns the site configuration and the article
@@ -106,7 +106,7 @@ export function useScreen(path) {
 export function useArticle(path) {
   const { data, error } = useAsync(async () => {
     const configuration = await fetchConfiguration();
-    const articleData = await fetchPersistedQuery('gql-demo-article', { path });
+    const articleData = await fetchPersistedQuery('article-by-path', { articlePath: path });
     recordResponse('article', articleData);
     const article = articleData?.articleByPath?.item;
     if (!article) throw new Error(`Cannot find the article at ${path}`);

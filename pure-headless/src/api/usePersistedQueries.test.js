@@ -120,7 +120,7 @@ test('article queries the article of the path next to the configuration', async 
   const { result } = renderHook(() => useArticle('/content/dam/wknd-shared/en/magazine/skitouring/skitouring'));
 
   await waitFor(() => expect(result.current.article).toBe(article));
-  expect(runPersistedQuery).toHaveBeenLastCalledWith('session-namespace/gql-demo-article', { path: '/content/dam/wknd-shared/en/magazine/skitouring/skitouring' });
+  expect(runPersistedQuery).toHaveBeenLastCalledWith('session-namespace/article-by-path', { articlePath: '/content/dam/wknd-shared/en/magazine/skitouring/skitouring' });
   expect(recordResponse).toHaveBeenCalledWith('article', expect.anything());
 });
 

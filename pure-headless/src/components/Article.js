@@ -15,9 +15,13 @@ import Image from './Image';
 import Loading from './Loading';
 import { useArticle } from '../api/usePersistedQueries';
 import { useDocumentTitle } from '../utils/useDocumentTitle';
+import richTextToHtml from '../utils/richTextToHtml';
 import './Article.css';
 
 const authorName = (author) => [author?.firstName, author?.lastName].filter(Boolean).join(' ');
+
+// The shared query also returns the image _path, which would bypass the Dynamic Media rendition
+const dynamicMedia = (image) => image && { ...image, _path: undefined };
 
 // The hero of an article is its featured image with the title and the author over it
 function heroContent(article) {
@@ -26,7 +30,7 @@ function heroContent(article) {
     navigationColor: 'light-nav',
     teaser: {
       __typename: 'TeaserModel',
-      asset: article.featuredImage,
+      asset: dynamicMedia(article.featuredImage),
       title: article.title,
       preTitle: name && `By ${name}`,
       style: 'hero',
@@ -55,10 +59,10 @@ function Article() {
         data-aue-resource={`urn:aemconnection:${article._path}/jcr:content/data/master`}
         data-aue-type="reference"
         data-aue-label={`${article.title} Article`}>
-        <div className="article-text" data-aue-prop="main" data-aue-type="richtext" dangerouslySetInnerHTML={{ __html: article.main?.html }} />
+        <div className="article-text" data-aue-prop="main" data-aue-type="richtext" dangerouslySetInnerHTML={{ __html: richTextToHtml(article.main?.json) }} />
         {name && (
           <aside className="article-author">
-            {author.profilePicture && <Image asset={author.profilePicture} alt={name} width={96} height={96} />}
+            {author.profilePicture && <Image asset={dynamicMedia(author.profilePicture)} alt={name} width={96} height={96} />}
             <div>
               <span className="article-author-label">Written by</span>
               <strong>{name}</strong>

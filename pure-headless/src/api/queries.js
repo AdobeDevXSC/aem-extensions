@@ -247,43 +247,20 @@ export const ConfigurationGQL = `query ConfigurationByPath($path: String!) {
 }
 `;
 
-export const ArticleGQL = `query ArticleByPath($path: String!) {
-  articleByPath(_path: $path, _assetTransform: {format: PNG, preferWebp: true}) {
+// The 'article-by-path' persisted query is shared with other apps; this lists what the app reads from it
+export const ArticleGQL = `# wknd-shared/article-by-path
+query ($articlePath: String!) {
+  articleByPath(_path: $articlePath) {
     item {
-      __typename
       _path
       title
       slug
-      featuredImage {
-        ... on ImageRef {
-          _authorUrl
-          _publishUrl
-          _dynamicUrl
-          mimeType
-          width
-          height
-        }
-      }
+      main { json }
+      featuredImage { _dynamicUrl }
       authorFragment {
-        ... on AuthorModel {
-          firstName
-          lastName
-          biography {
-            html
-          }
-          profilePicture {
-            ... on ImageRef {
-              _authorUrl
-              _publishUrl
-              _dynamicUrl
-              mimeType
-            }
-          }
-        }
-      }
-      main {
-        html
-        plaintext
+        firstName
+        lastName
+        profilePicture { _dynamicUrl }
       }
     }
   }

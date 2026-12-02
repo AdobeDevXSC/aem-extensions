@@ -11,7 +11,7 @@ const article = {
   _path: '/content/dam/wknd-shared/en/magazine/skitouring/skitouring',
   title: 'Ski Touring',
   featuredImage: { _path: '/content/dam/hero.jpg' },
-  main: { html: '<p>First paragraph.</p><p>Second paragraph.</p>' },
+  main: { json: [{ nodeType: 'paragraph', content: [{ nodeType: 'text', value: 'First paragraph.' }] }, { nodeType: 'paragraph', content: [{ nodeType: 'text', value: 'Second paragraph.' }] }] },
   authorFragment: { firstName: 'Sofia', lastName: 'Sjöberg', biography: { html: '<p>Writes about snow.</p>' }, profilePicture: null },
 };
 
