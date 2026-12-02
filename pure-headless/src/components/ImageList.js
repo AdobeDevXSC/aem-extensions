@@ -63,6 +63,7 @@ function ImageList({ content, config }) {
     .map((item) => (item.__typename === 'PageRef' ? xfCards.get(item) : item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel' ? item : null))
     .filter(Boolean);
   const uniqueCards = [...new Map(cards.map((card) => [card._path || card.path, card])).values()];
+  const adventureGrid = content.style === 'image-grid' && uniqueCards.length > 0 && uniqueCards.every((item) => item.__typename === 'AdventureModel');
 
   // The experience fragments are the only content of the list when they fail, so there is nothing else to show
   if (error && !items.some((item) => item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel')) {
@@ -95,7 +96,7 @@ function ImageList({ content, config }) {
   };
 
   return (
-    <section className={`${content.style} list-container`} {...editorProps} itemScope>
+    <section className={`${content.style} list-container${adventureGrid ? ' adventure-grid' : ''}`} {...editorProps} itemScope>
       {title && <h4>{title}</h4>}
       <i className="arrow left" onClick={(e) => scroll(e.target.nextElementSibling, position - 300)}></i>
       <div className="list" id="list-container-body" onScroll={containerChange}>
@@ -182,16 +183,42 @@ function AdventureCard({ item, config, style }) {
     'data-aue-model': item._model?._path,
   };
   const grid = style === 'image-grid';
+  const image = (
+    <Image
+      asset={item.primaryImage}
+      alt={item.title}
+      imageProps={{ itemProp: 'primaryImage' }}
+      width={grid ? 350 : 500}
+      height={grid ? 320 : 360}
+      imageSizes={adventureCardImageSizes} />
+  );
+
+  if (grid) {
+    return (
+      <div className="list-item adventure-card" {...editorProps}>
+        <Link className="adventure-card-body" to={linkManager(item._path, config)}>
+          <div className="adventure-card-image">
+            {image}
+            {item.activity && <span className="adventure-card-activity" itemProp="activityLength" itemType="text">{item.activity}</span>}
+          </div>
+          <div className="adventure-card-caption">
+            <h3 className="title" itemProp="title" itemType="text">{item.title || item.name}</h3>
+            <div className="adventure-card-footer">
+              <ul className="adventure-card-meta">
+                {item.adventureType && <li itemProp="activityType" itemType="text">{item.adventureType}</li>}
+                {item.tripLength && <li itemProp="tripLength" itemType="text">{item.tripLength}</li>}
+              </ul>
+              <span className="adventure-card-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          </div>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="list-item" {...editorProps}>
-      <Image
-        asset={item.primaryImage}
-        alt={item.title}
-        imageProps={{ itemProp: 'primaryImage' }}
-        width={grid ? 350 : 500}
-        height={grid ? 320 : 360}
-        imageSizes={adventureCardImageSizes} />
+      {image}
       <Link name={item.title || item.name} to={linkManager(item._path, config)}>
         <span className="title" itemProp="title" itemType="text">{item.title || item.name}</span>
         {grid && (

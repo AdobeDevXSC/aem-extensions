@@ -63,6 +63,10 @@ Install with `npm ci` in that folder; for local `npm start`, open it once with
 `npm run test:wknd`. [pure-headless/gql/](./pure-headless/gql/) holds the
 persisted query definitions the app expects under the namespace.
 
+Adventure grids use responsive three-, two-, and single-column layouts, with
+fully linked image cards, activity badges, and trip details. Hover effects respect
+the browser's reduced-motion preference, and keyboard focus is visibly outlined.
+
 The footer works like the header. Its logo is the configuration's `siteLogo`, its
 copyright line the configuration's `copyright` field, and its links the same
 screens as the header's, from the `gql-demo-navigation` persisted query.

@@ -36,6 +36,31 @@ test('lists adventures with their image, title and details', () => {
   expect(screen.getByText('Bali Surf Camp')).toBeInTheDocument();
   expect(screen.getByText('Surfing')).toBeInTheDocument();
   expect(screen.getByAltText('Bali Surf Camp')).toHaveAttribute('src', 'https://publish.example/content/dam/bali.jpg');
+  const card = screen.getByRole('link', { name: /Bali Surf Camp/ });
+  expect(card).toContainElement(screen.getByAltText('Bali Surf Camp'));
+  expect(card).toHaveAttribute('href', '/site/en/adventures/bali');
+  expect(card).toHaveTextContent('Beginner');
+  expect(card).toHaveTextContent('6 Days');
+  expect(screen.getByRole('heading', { name: 'Bali Surf Camp' })).toBeInTheDocument();
+});
+
+test('omits missing grid metadata without rendering empty badges or list items', () => {
+  usePageRefs.mockReturnValue({ pageRefs: [] });
+
+  renderList({
+    style: 'image-grid',
+    _metadata: metadata,
+    imageListItems: [{
+      __typename: 'AdventureModel',
+      _path: '/content/dam/adventure',
+      name: 'An adventure',
+      primaryImage: null,
+    }],
+  });
+
+  expect(screen.getByRole('link', { name: /An adventure/ })).toBeInTheDocument();
+  expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  expect(screen.getByAltText('Not available')).toBeInTheDocument();
 });
 
 test('builds the cards of experience fragments with images from Publish', () => {

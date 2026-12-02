@@ -272,3 +272,182 @@ it.
   content: "By ";
   opacity: .8;
 }
+
+.adventure-grid.list-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1248px;
+  margin: 0 auto 48px;
+  padding: 0 32px;
+}
+
+.adventure-grid.list-container > h4 {
+  margin: 0 0 32px;
+  padding-left: 0;
+  font-size: 28px;
+  letter-spacing: -.03em;
+}
+
+.adventure-grid.list-container .list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding: 0;
+}
+
+.image-grid .adventure-card {
+  min-width: 0;
+}
+
+.image-grid .adventure-card .adventure-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e7e7e2;
+  border-radius: 12px;
+  background: #fff;
+  color: #202020;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.image-grid .adventure-card .adventure-card-body:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .12);
+}
+
+.image-grid .adventure-card .adventure-card-body:focus-visible {
+  outline: 3px solid #202020;
+  outline-offset: 4px;
+}
+
+.adventure-card-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+}
+
+.adventure-card-image picture {
+  display: block;
+  height: 100%;
+}
+
+.image-grid.list-container .adventure-card .adventure-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  transition: transform .35s ease;
+}
+
+.adventure-card-body:hover .adventure-card-image img {
+  transform: scale(1.04);
+}
+
+.adventure-card-activity {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  max-width: calc(100% - 64px);
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--main-accent-color, #ffdc00);
+  color: #202020;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.adventure-card-caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px;
+}
+
+.image-grid > .list .adventure-card .title {
+  margin: 0 0 24px;
+  padding: 0;
+  color: #202020;
+  font-family: var(--body-font-family);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.adventure-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #edede8;
+}
+
+.adventure-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #62625d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.adventure-card-meta li + li {
+  padding-left: 12px;
+  border-left: 1px solid #d5d5cf;
+}
+
+.adventure-card-arrow {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f5f5f0;
+  font-size: 20px;
+}
+
+.adventure-card-body:hover .adventure-card-arrow,
+.adventure-card-body:focus-visible .adventure-card-arrow {
+  background: var(--main-accent-color, #ffdc00);
+}
+
+@media screen and (max-width: 960px) {
+  .adventure-grid.list-container .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .adventure-grid.list-container {
+    padding: 0 20px;
+  }
+
+  .adventure-grid.list-container .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-grid .adventure-card .adventure-card-body,
+  .image-grid.list-container .adventure-card .adventure-card-image img {
+    transition: none;
+  }
+
+  .image-grid .adventure-card .adventure-card-body:hover,
+  .adventure-card-body:hover .adventure-card-image img {
+    transform: none;
+  }
+}
