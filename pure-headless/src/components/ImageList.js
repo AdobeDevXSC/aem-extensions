@@ -155,16 +155,20 @@ function ArticleCard({ item, style }) {
   const grid = style === 'image-grid';
 
   return (
-    <div className="list-item" {...editorProps}>
-      <Image
-        asset={item.featuredImage}
-        alt={item.title}
-        imageProps={{ itemProp: 'featuredImage' }}
-        width={grid ? 350 : 500}
-        height={grid ? 320 : 360}
-        imageSizes={adventureCardImageSizes} />
-      <span className="title" itemProp="title" itemType="text">{item.title}</span>
-      {author && <div className="details"><ul><li>{author}</li></ul></div>}
+    <div className="list-item article-card" {...editorProps}>
+      <div className="article-card-body">
+        <Image
+          asset={item.featuredImage}
+          alt={item.title}
+          imageProps={{ itemProp: 'featuredImage' }}
+          width={grid ? 350 : 500}
+          height={grid ? 320 : 360}
+          imageSizes={adventureCardImageSizes} />
+        <div className="article-card-caption">
+          <span className="title" itemProp="title" itemType="text">{item.title}</span>
+          {author && <span className="author">{author}</span>}
+        </div>
+      </div>
     </div>
   );
 }
