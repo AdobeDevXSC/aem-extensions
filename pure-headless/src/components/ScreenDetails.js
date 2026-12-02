@@ -24,14 +24,14 @@ function tabBackground(image) {
 
 // The hero of an adventure is made of its primary image, title and first sentence
 function heroContent(adventure) {
-  const description = adventure.description.plaintext;
+  const description = adventure.description?.plaintext;
   return {
     navigationColor: 'light-nav',
     teaser: {
       __typename: 'TeaserModel',
       asset: adventure.primaryImage,
       title: adventure.title,
-      preTitle: description && description.substring(0, description.indexOf('.')),
+      preTitle: description && description.split('.')[0],
       _metadata: adventure._metadata,
       style: 'hero',
       _path: adventure._path,
@@ -54,44 +54,46 @@ function ScreenDetails() {
     ['Group Size', adventure.groupSize],
     ['Difficulty', adventure.difficulty],
     ['Price', adventure.price],
-  ];
-  const tabs = [
-    ['Overview', adventure.description.html, configuration.overview],
-    ['Itinerary', adventure.itinerary.html, configuration.itinerary],
-    ['What to Bring', adventure.gearList.html, configuration.whatToBring],
-  ];
+  ].filter(([, value]) => value !== null && value !== undefined && value !== '');
+  const sections = [
+    ['overview', 'Overview', adventure.description?.html, configuration.overview],
+    ['itinerary', 'Itinerary', adventure.itinerary?.html, configuration.itinerary],
+    ['gear', 'What to Bring', adventure.gearList?.html, configuration.whatToBring],
+  ].filter(([, , html]) => html);
 
   return (
     <>
-      <Header content={heroContent(adventure)} config={configuration} className="screendetail" />
-      <div className="main-body screendetail">
+      <Header content={heroContent(adventure)} config={configuration} className="screendetail adventure-detail-header" />
+      <main className="main-body adventure-detail">
         <div className="inner-content">
-          <h2>{adventure.title}</h2>
-          <div className="adventure-details">
-            <ul>
-              {details.map(([label, value]) => (
-                <li key={label}>
-                  <h6>{label}</h6>
-                  <hr />
-                  <p>{value}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="tab">
-              {tabs.map(([label, html, image], index) => (
-                <div key={label} className={`item item-${index + 1}`} style={tabBackground(image)}>
-                  <div>
-                    <span>{label}</span>
+          {details.length > 0 && (
+            <section className="adventure-facts" aria-label="Trip details">
+              <dl>
+                {details.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          <div className="adventure-sections">
+            {sections.map(([id, label, html, image]) => {
+              const background = tabBackground(image);
+              return (
+                <section key={id} className={`adventure-section adventure-section-${id}${background.backgroundImage ? ' has-image' : ''}`} aria-labelledby={`adventure-${id}`}>
+                  {background.backgroundImage && <div className="adventure-section-image" style={background} aria-hidden="true" />}
+                  <div className="adventure-section-content">
+                    <h2 id={`adventure-${id}`}>{label}</h2>
                     <div className="inner-text" dangerouslySetInnerHTML={{ __html: html }} />
                   </div>
-                </div>
-              ))}
-            </div>
+                </section>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </main>
       <footer>
         <Delayed waitBeforeShow={700}><Footer config={configuration} /></Delayed>
       </footer>

@@ -79,6 +79,12 @@ Adventure grids use responsive three-, two-, and single-column layouts, with
 fully linked image cards, activity badges, and trip details. Hover effects respect
 the browser's reduced-motion preference, and keyboard focus is visibly outlined.
 
+Adventure detail pages share a responsive hero, trip-facts panel, and readable
+Overview, Itinerary, and What to Bring sections. All values and imagery come
+from the adventure and configuration fragments; missing facts and empty
+sections are omitted. These styles are scoped to adventure details and do not
+change the shared teaser's appearance on other screens.
+
 The footer works like the header. Its logo is the configuration's `siteLogo`, its
 copyright line the configuration's `copyright` field, and its links the same
 screens as the header's, from the `gql-demo-navigation` persisted query.
