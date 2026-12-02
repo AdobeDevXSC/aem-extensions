@@ -35,8 +35,10 @@ header .hero {
   z-index: 0;
 }
 
+/* above the video and its placeholder (see Video.css) */
 .hero .content-block {
   position: relative;
+  z-index: 4;
   text-align: center;
 }
 
