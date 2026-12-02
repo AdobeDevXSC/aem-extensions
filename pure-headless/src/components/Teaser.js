@@ -58,7 +58,7 @@ function Teaser({ content, config, component = true }) {
                 <TextWithPlaceholders>{content.description.plaintext}</TextWithPlaceholders>
               </p>
             )}
-            {content.callToAction && content.callToActionLink && style === 'featured' && (
+            {content.callToAction && content.callToActionLink && (
               <Link
                 to={content.callToActionLink.__typename === 'ArticleModel' ? `/article${content.callToActionLink._path}` : linkManager(content.callToActionLink._path, config)}
                 data-aue-type="reference"

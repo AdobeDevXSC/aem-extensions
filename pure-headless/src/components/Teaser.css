@@ -30,8 +30,9 @@ header .hero>.container img {
   z-index: -999;
 }
 
+/* The page content scrolls over the hero (see .main-body), so the hero stays clickable */
 header .hero {
-  z-index: -999;
+  z-index: 0;
 }
 
 .hero .content-block {
@@ -157,4 +158,8 @@ header .hero {
     font-size: clamp(17px, 1.5vw, 21px);
     text-align: left;
   }
+}
+.hero .content-block .button {
+  display: inline-block;
+  margin-top: 24px;
 }
