@@ -200,7 +200,8 @@
     }
 
     try {
-      const fromUrl = new URLSearchParams(location.search).has("imsToken");
+      const params = new URLSearchParams(location.search);
+      const fromUrl = params.has("imsToken");
       const saved = api.read(rootPath);
       populate(saved || defaults);
       showStatus(fromUrl
@@ -208,6 +209,13 @@
         : "Save your connection, then open an app in this tab.");
       // Without a saved connection the apps cannot load, so ask for it first
       if (!saved) dialog.showModal();
+      // Apps link here with ?settings to review or fix the connection
+      if (params.has("settings")) {
+        if (!dialog.open) dialog.showModal();
+        params.delete("settings");
+        const search = params.toString();
+        history.replaceState(null, "", location.pathname + (search ? "?" + search : "") + location.hash);
+      }
     } catch (error) {
       populate(defaults);
       showStatus(error.message, true);

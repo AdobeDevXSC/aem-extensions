@@ -33,6 +33,25 @@ request image `_path` fields without asset transforms. Existing queries that
 return `_authorUrl` or `_publishUrl` also work; Author image URLs are served
 from the corresponding Publish host.
 
+### Author cards
+
+Image lists support `AuthorModel` alongside adventures, articles, and experience
+fragments. Author cards use `firstName`, `lastName`, `profilePicture._path`, and
+`biography.html`; the authored `style` selects a grid with biographies or a
+portrait slider. Portraits and names link to a contributor profile at
+`#/contributor/<content-fragment-path>`. Profiles support direct visits and
+reloads, load authored biography text when present, and use original portraits.
+Grid portraits have a consistent crop, accented name panels, and subtle
+hover effects that respect reduced-motion preferences.
+
+Deploy the matching screen query from [gql/](./gql/) to the
+`wknd-shared/gql-demo-screen` persisted query in AEM (or `gql-demo-screen-v3`
+for the alternate screen mode). Local query edits alone do not update AEM.
+Contributor profiles additionally require [gql-demo-author](./gql/gql-demo-author.txt)
+deployed as `wknd-shared/gql-demo-author`, with a `path` variable. The
+"Authored Articles" section lists the contributor's articles from the shared
+`wknd-shared/article-by-author` query, filtered by first and last name.
+
 ### Authentication
 
 An authentication token is no longer needed.  Simply make sure that you are running the app in the same browser and in a different be logged into your AEM instance.

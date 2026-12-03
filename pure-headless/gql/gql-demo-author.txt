@@ -1,0 +1,17 @@
+query AuthorByPath($path: String!) {
+  authorByPath(_path: $path) {
+    item {
+      _path
+      firstName
+      lastName
+      profilePicture {
+        ... on ImageRef {
+          _path
+        }
+      }
+      biography {
+        html
+      }
+    }
+  }
+}

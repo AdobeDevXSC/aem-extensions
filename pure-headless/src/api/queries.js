@@ -1,4 +1,38 @@
 // GraphQL text of the persisted queries, shown for reference in the "View GraphQL" flyout.
+export const AuthorGQL = `query AuthorByPath($path: String!) {
+  authorByPath(_path: $path) {
+    item {
+      _path
+      firstName
+      lastName
+      profilePicture {
+        ... on ImageRef {
+          _path
+        }
+      }
+      biography {
+        html
+      }
+    }
+  }
+}`;
+
+// The 'article-by-author' persisted query is shared with other apps; this lists what the app reads from it
+export const ArticlesByAuthorGQL = `# wknd-shared/article-by-author
+query ($authorFirstName: String!, $authorLastName: String!) {
+  articleList(filter: {authorFragment: {firstName: {_expressions: [{value: $authorFirstName}]}, lastName: {_expressions: [{value: $authorLastName}]}}}) {
+    items {
+      _path
+      title
+      featuredImage {
+        ... on ImageRef {
+          _path
+        }
+      }
+    }
+  }
+}`;
+
 export const ScreenGQL = `query ScreenByPath($path: String!) {
   screen: screenByPath(_path: $path) {
     body: item {
@@ -90,6 +124,20 @@ export const ScreenGQL = `query ScreenByPath($path: String!) {
             }
           }
           imageListItems {
+            __typename
+            ... on AuthorModel {
+              _path
+              firstName
+              lastName
+              profilePicture {
+                ... on ImageRef {
+                  _path
+                }
+              }
+              biography {
+                html
+              }
+            }
             ... on PageRef {
               __typename
               _path

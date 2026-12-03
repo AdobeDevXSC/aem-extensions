@@ -89,6 +89,20 @@ query ScreenByPath($path: String!) {
             }
           }
           imageListItems {
+            __typename
+            ... on AuthorModel {
+              _path
+              firstName
+              lastName
+              profilePicture {
+                ... on ImageRef {
+                  _path
+                }
+              }
+              biography {
+                html
+              }
+            }
             ... on PageRef {
               __typename
               _path

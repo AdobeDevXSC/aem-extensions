@@ -17,7 +17,7 @@ function Error({ errorMessage }) {
         <pre>{errorMessage}</pre>
         <div className="controls">
           <button className="button" onClick={() => window.location.reload()}>Try again</button>
-          <a href="../" className="button">Configure Settings</a>
+          <a href="../?settings" className="button">Configure Settings</a>
         </div>
       </div>
     </div>

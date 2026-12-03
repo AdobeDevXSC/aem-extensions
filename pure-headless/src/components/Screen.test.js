@@ -58,5 +58,5 @@ test('renders the error of a failed request', () => {
   renderScreen('/');
 
   expect(screen.getByRole('alert')).toHaveTextContent('Error with gql-demo-screen request');
-  expect(screen.getByText('Configure Settings')).toHaveAttribute('href', '../');
+  expect(screen.getByText('Configure Settings')).toHaveAttribute('href', '../?settings');
 });

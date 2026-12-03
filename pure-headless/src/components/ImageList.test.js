@@ -6,7 +6,7 @@ import { usePageRefs } from '../api/usePersistedQueries';
 jest.mock('../api/usePersistedQueries', () => ({ usePageRefs: jest.fn() }));
 jest.mock('../api/aemHeadlessClient', () => ({
   addAemHost: (url) => (url.startsWith('/') ? `https://publish.example${url}` : url),
-  imageUrl: (image) => image?._publishUrl,
+  imageUrl: (image) => image?._path ? `https://publish.example${image._path}` : image?._publishUrl,
 }));
 
 const metadata = { stringMetadata: [{ name: 'title', value: 'Recent Articles' }] };
@@ -126,5 +126,60 @@ test('keeps the articles when an experience fragment of the same list fails', ()
 
   expect(screen.getByText('Still here')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).toBeNull();
+  log.mockRestore();
+});
+
+test('renders deduplicated author cards with original portraits and authored biographies', () => {
+  usePageRefs.mockReturnValue({ pageRefs: [] });
+  const author = {
+    __typename: 'AuthorModel',
+    _path: '/content/dam/authors/guide',
+    firstName: 'Alex',
+    lastName: 'River',
+    profilePicture: { _path: '/content/dam/portrait.jpg' },
+    biography: { html: '<p>A guide who loves <a href="/trails">trails</a>.</p>' },
+  };
+
+  const { container } = renderList({
+    style: 'image-grid',
+    _metadata: metadata,
+    imageListItems: [author, author, {}],
+  });
+
+  expect(screen.getAllByRole('heading', { name: 'Alex River' })).toHaveLength(1);
+  expect(screen.getByAltText('Alex River')).toHaveAttribute('src', 'https://publish.example/content/dam/portrait.jpg');
+  const profileLink = screen.getByRole('link', { name: 'Alex River' });
+  expect(profileLink).toHaveAttribute('href', '/contributor/content/dam/authors/guide');
+  expect(profileLink).toContainElement(screen.getByAltText('Alex River'));
+  expect(screen.getByRole('link', { name: 'trails' })).toHaveAttribute('href', '/trails');
+  expect(profileLink).not.toContainElement(screen.getByRole('link', { name: 'trails' }));
+  expect(container.querySelector('.author-grid')).toBeInTheDocument();
+  expect(container.querySelector('.author-card')).toHaveAttribute('data-aue-resource', 'urn:aemconnection:/content/dam/authors/guide/jcr:content/data/master');
+});
+
+test('keeps authors in a mixed slider when a page reference fails and optional author fields are missing', () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  usePageRefs.mockReturnValue({ error: 'Request for /x.model.json failed with status 403.' });
+
+  const { container } = renderList({
+    style: 'slider-list',
+    _metadata: metadata,
+    imageListItems: [
+      { __typename: 'PageRef', _path: '/content/experience-fragments/x' },
+      { __typename: 'AuthorModel', _path: '/content/dam/authors/guide', lastName: 'River', biography: { html: '<p>Grid biography</p>' } },
+      { __typename: 'AuthorModel', _path: '/content/dam/authors/another', firstName: 'Sam' },
+      { __typename: 'ArticleModel', _path: '/content/dam/article', title: 'An article' },
+    ],
+  });
+
+  expect(screen.getByRole('heading', { name: 'River' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'River' })).toHaveAttribute('href', '/contributor/content/dam/authors/guide');
+  expect(screen.getByRole('heading', { name: 'Sam' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /An article/ })).toBeInTheDocument();
+  expect(screen.queryByText('Grid biography')).not.toBeInTheDocument();
+  expect(screen.getAllByAltText('Not available')).toHaveLength(3);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(container.querySelector('.author-grid')).not.toBeInTheDocument();
+  expect(log).toHaveBeenCalledWith('Request for /x.model.json failed with status 403.');
   log.mockRestore();
 });

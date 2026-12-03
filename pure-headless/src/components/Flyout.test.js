@@ -6,6 +6,8 @@ jest.mock('../api/queries', () => ({
   ScreenGQL: 'query Screen',
   NavigationGQL: 'query Navigation',
   ConfigurationGQL: 'query Configuration',
+  AuthorGQL: 'query Author',
+  ArticlesByAuthorGQL: 'query Articles',
 }));
 
 test('shows each query next to its response', () => {
@@ -58,4 +60,14 @@ test('copies a block of code', async () => {
 
   expect(navigator.clipboard.writeText).toHaveBeenCalledWith('query Navigation');
   expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+});
+
+test('shows the contributor query and response after a profile loads', () => {
+  act(() => recordResponse('author', { authorByPath: { item: { firstName: 'Alex' } } }));
+
+  render(<Flyout show onClose={() => {}} />);
+
+  const section = screen.getByRole('heading', { name: 'Contributor' }).closest('section');
+  expect(within(section).getByText('query Author')).toBeInTheDocument();
+  expect(within(section).getByText(/"firstName": "Alex"/)).toBeInTheDocument();
 });

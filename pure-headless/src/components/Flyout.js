@@ -8,7 +8,7 @@ it.
 */
 import { useEffect, useState } from 'react';
 import { useResponses } from '../api/responseLog';
-import { ArticleGQL, ConfigurationGQL, NavigationGQL, ScreenGQL } from '../api/queries';
+import { ArticleGQL, AuthorGQL, ArticlesByAuthorGQL, ConfigurationGQL, NavigationGQL, ScreenGQL } from '../api/queries';
 import './Flyout.css';
 
 // A block of code with a label and a button that copies it
@@ -54,6 +54,8 @@ function Flyout({ show, onClose }) {
     ['Navigation', NavigationGQL, responses.navigation],
     ['Configuration', ConfigurationGQL, responses.configuration],
     ...(responses.article ? [['Article', ArticleGQL, responses.article]] : []),
+    ...(responses.author ? [['Contributor', AuthorGQL, responses.author]] : []),
+    ...(responses.authorArticles ? [['Contributor articles', ArticlesByAuthorGQL, responses.authorArticles]] : []),
   ];
 
   return (

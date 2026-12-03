@@ -7,7 +7,7 @@ accordance with the terms of the Adobe license agreement accompanying
 it.
 */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Image from './Image';
 import Error from './Error';
 import { addAemHost } from '../api/aemHeadlessClient';
@@ -17,6 +17,7 @@ import brokenImage from '../media/broken.jpg';
 import './ImageList.css';
 
 const walk = [':items', 'root', ':items', 'container', ':items'];
+const cardModels = ['AdventureModel', 'ArticleModel', 'AuthorModel'];
 
 // Builds the card of an experience fragment from its page model
 function experienceFragmentCard({ pageRef, json }, style) {
@@ -53,16 +54,17 @@ function ImageList({ content, config }) {
   const pageRefItems = items.filter((item) => item.__typename === 'PageRef');
   const { pageRefs, error } = usePageRefs(pageRefItems, walk);
 
-  // Adventures, articles and experience fragments can be mixed; a reference AEM could not resolve is empty
+  // Content fragments and experience fragments can be mixed; an unresolved reference is empty.
   const xfCards = new Map((pageRefs || []).map(({ json }, index) => [pageRefItems[index], experienceFragmentCard({ pageRef: pageRefItems[index], json }, content.style)]));
   const cards = items
-    .map((item) => (item.__typename === 'PageRef' ? xfCards.get(item) : item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel' ? item : null))
+    .map((item) => (item.__typename === 'PageRef' ? xfCards.get(item) : cardModels.includes(item.__typename) ? item : null))
     .filter(Boolean);
   const uniqueCards = [...new Map(cards.map((card) => [card._path || card.path, card])).values()];
   const adventureGrid = content.style === 'image-grid' && uniqueCards.length > 0 && uniqueCards.every((item) => item.__typename === 'AdventureModel');
+  const authorGrid = content.style === 'image-grid' && uniqueCards.length > 0 && uniqueCards.every((item) => item.__typename === 'AuthorModel');
 
   // The experience fragments are the only content of the list when they fail, so there is nothing else to show
-  if (error && !items.some((item) => item.__typename === 'AdventureModel' || item.__typename === 'ArticleModel')) {
+  if (error && !items.some((item) => cardModels.includes(item.__typename))) {
     return <Error errorMessage={error} />;
   }
   if (error) console.error(error);
@@ -92,13 +94,14 @@ function ImageList({ content, config }) {
   };
 
   return (
-    <section className={`${content.style} list-container${adventureGrid ? ' adventure-grid' : ''}`} {...editorProps} itemScope>
+    <section className={`${content.style} list-container${adventureGrid ? ' adventure-grid' : ''}${authorGrid ? ' author-grid' : ''}`} {...editorProps} itemScope>
       {title && <h4>{title}</h4>}
       <i className="arrow left" onClick={(e) => scroll(e.target.nextElementSibling, position - 300)}></i>
       <div className="list" id="list-container-body" onScroll={containerChange}>
         {uniqueCards.map((item) => {
           if (item.__typename === 'AdventureModel') return <AdventureCard key={item._path} item={item} config={config} style={content.style} />;
           if (item.__typename === 'ArticleModel') return <ArticleCard key={item._path} item={item} style={content.style} />;
+          if (item.__typename === 'AuthorModel') return <AuthorCard key={item._path} item={item} style={content.style} />;
           return <ExperienceFragmentCard key={item.path} item={item} config={config} />;
         })}
       </div>
@@ -163,6 +166,43 @@ function ArticleCard({ item, style }) {
           {author && <span className="author">{author}</span>}
         </div>
       </Link>
+    </div>
+  );
+}
+
+function AuthorCard({ item, style }) {
+  const name = [item.firstName, item.lastName].filter(Boolean).join(' ');
+  const { pathname } = useLocation();
+
+  return (
+    <div
+      className="list-item author-card"
+      data-aue-resource={`urn:aemconnection:${item._path}/jcr:content/data/master`}
+      data-aue-type="reference"
+      data-aue-label={`${name} Author`}
+      data-aue-behavior="component">
+      <div className="author-card-body">
+        <Link className="author-card-link" to={`/contributor${item._path}`} state={{ from: pathname }} aria-label={name || 'View contributor'}>
+          <Image
+            asset={item.profilePicture}
+            alt={name}
+            imageProps={{ 'data-aue-prop': 'profilePicture', 'data-aue-type': 'media' }}
+            width={500}
+            height={360} />
+          <div className="author-card-caption">
+            {name && (
+              <h3 className="title">
+                <span data-aue-prop="firstName" data-aue-type="text">{item.firstName}</span>
+                {item.firstName && item.lastName ? ' ' : ''}
+                <span data-aue-prop="lastName" data-aue-type="text">{item.lastName}</span>
+              </h3>
+            )}
+          </div>
+        </Link>
+        {style === 'image-grid' && item.biography?.html && (
+          <div className="author-card-biography" data-aue-prop="biography" data-aue-type="richtext" dangerouslySetInnerHTML={{ __html: item.biography.html }} />
+        )}
+      </div>
     </div>
   );
 }

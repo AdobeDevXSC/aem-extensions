@@ -116,6 +116,37 @@ export function useArticle(path) {
   return { ...data, error };
 }
 
+export function useAuthor(path) {
+  const { data, error } = useAsync(async () => {
+    const configuration = await fetchConfiguration();
+    const authorData = await fetchPersistedQuery('gql-demo-author', { path });
+    recordResponse('author', authorData);
+    const author = authorData?.authorByPath?.item;
+    if (!author) throw new Error(`Cannot find the contributor at ${path}`);
+    return { configuration, author };
+  }, path);
+
+  return { ...data, error };
+}
+
+/**
+ * Calls the shared 'article-by-author' persisted query.
+ *
+ * @param {Object} author the author, with the first and last name that the query filters by
+ * @returns the articles written by the author, once the author is known
+ */
+export function useAuthorArticles(author) {
+  const { firstName, lastName } = author || {};
+  const { data, error } = useAsync(async () => {
+    if (!firstName || !lastName) return [];
+    const articleData = await fetchPersistedQuery('article-by-author', { authorFirstName: firstName, authorLastName: lastName });
+    recordResponse('authorArticles', articleData);
+    return articleData?.articleList?.items || [];
+  }, `${firstName}|${lastName}`);
+
+  return { articles: data || [], error };
+}
+
 /**
  * Calls the 'gql-demo-configuration' and 'gql-demo-adventure' persisted queries.
  *

@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import AEMHeadless from '@adobe/aem-headless-client-js';
 import { recordResponse } from './responseLog';
-import { useAdventure, useArticle, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
+import { useAdventure, useArticle, useAuthor, useAuthorArticles, useNavigation, usePageRef, useScreen } from './usePersistedQueries';
 
 jest.mock('@adobe/aem-headless-client-js', () => jest.fn());
 jest.mock('./responseLog', () => ({ recordResponse: jest.fn() }));
@@ -153,6 +153,49 @@ test('an article that does not exist reaches the error state', async () => {
   const { result } = renderHook(() => useArticle('/content/dam/missing'));
 
   await waitFor(() => expect(result.current.error).toBe('Cannot find the article at /content/dam/missing'));
+});
+
+test('contributors load their own fragment through the saved namespace and record the response', async () => {
+  const author = { _path: '/content/dam/authors/guide', firstName: 'Alex' };
+  const response = { authorByPath: { item: author } };
+  runPersistedQuery
+    .mockResolvedValueOnce({ data: configuration })
+    .mockResolvedValueOnce({ data: response });
+
+  const { result } = renderHook(() => useAuthor(author._path));
+
+  await waitFor(() => expect(result.current.author).toBe(author));
+  expect(result.current.configuration).toBe(configuration.configurationByPath.item);
+  expect(runPersistedQuery).toHaveBeenLastCalledWith('session-namespace/gql-demo-author', { path: author._path });
+  expect(recordResponse).toHaveBeenCalledWith('author', response);
+});
+
+test('author articles use the shared query with the name of the author and record the response', async () => {
+  const response = { articleList: { items: [{ _path: '/content/dam/article', title: 'Surf' }] } };
+  runPersistedQuery.mockResolvedValueOnce({ data: response });
+
+  const { result } = renderHook(() => useAuthorArticles({ firstName: 'Justin', lastName: 'Barr' }));
+
+  await waitFor(() => expect(result.current.articles).toEqual(response.articleList.items));
+  expect(runPersistedQuery).toHaveBeenCalledWith('session-namespace/article-by-author', { authorFirstName: 'Justin', authorLastName: 'Barr' });
+  expect(recordResponse).toHaveBeenCalledWith('authorArticles', response);
+});
+
+test('author articles wait for the author and are empty without one', async () => {
+  const { result } = renderHook(() => useAuthorArticles(undefined));
+
+  await waitFor(() => expect(result.current.articles).toEqual([]));
+  expect(runPersistedQuery).not.toHaveBeenCalled();
+});
+
+test('a missing contributor reaches the error state', async () => {
+  runPersistedQuery
+    .mockResolvedValueOnce({ data: configuration })
+    .mockResolvedValueOnce({ data: { authorByPath: { item: null } } });
+
+  const { result } = renderHook(() => useAuthor('/content/dam/missing'));
+
+  await waitFor(() => expect(result.current.error).toBe('Cannot find the contributor at /content/dam/missing'));
 });
 
 test('navigation lists the screens of the current project by position', async () => {
