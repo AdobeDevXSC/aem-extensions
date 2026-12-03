@@ -52,6 +52,15 @@ deployed as `wknd-shared/gql-demo-author`, with a `path` variable. The
 "Authored Articles" section lists the contributor's articles from the shared
 `wknd-shared/article-by-author` query, filtered by first and last name.
 
+### Universal Editor
+
+The app loads the Universal Editor script with the saved Author host, like the React
+and Next.js apps. Screens, teasers, image-list cards, adventure and article pages,
+and contributor profiles carry `data-aue-*` attributes that name the content fragment
+and the property to edit. A hero built from another fragment (an adventure or an
+article) maps its fields with `authorProps`; fields mapped to `null` are derived and
+stay read-only. The header, navigation and footer are intentionally not editable.
+
 ### Authentication
 
 An authentication token is no longer needed.  Simply make sure that you are running the app in the same browser and in a different be logged into your AEM instance.

@@ -78,3 +78,27 @@ test('omits absent facts and content sections rather than showing empty panels',
   expect(screen.queryByRole('heading', { name: 'Itinerary' })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'What to Bring' })).not.toBeInTheDocument();
 });
+
+test('marks the adventure fragment and its fields for the Universal Editor', () => {
+  useAdventure.mockReturnValue({
+    configuration: {},
+    adventure: {
+      _path: '/content/dam/wknd-shared/en/adventures/bali/bali',
+      title: 'Bali Surf Camp',
+      activity: 'Surfing',
+      price: 0,
+      groupSize: null,
+      description: { html: '<p>Surfing in Bali.</p>', plaintext: 'Surfing in Bali.' },
+      gearList: { html: '<p>Bring a board.</p>' },
+    },
+  });
+
+  const { container } = render(<MemoryRouter><ScreenDetails /></MemoryRouter>);
+
+  expect(container.querySelector('main')).toHaveAttribute('data-aue-resource', 'urn:aemconnection:/content/dam/wknd-shared/en/adventures/bali/bali/jcr:content/data/master');
+  expect(screen.getByText('Surfing')).toHaveAttribute('data-aue-prop', 'activity');
+  expect(screen.getByText('0')).toHaveAttribute('data-aue-prop', 'price');
+  expect(container.querySelector('[data-aue-prop="groupSize"]')).toBeNull();
+  expect(screen.getByText('Surfing in Bali.').parentElement).toHaveAttribute('data-aue-prop', 'description');
+  expect(screen.getByText('Bring a board.').parentElement).toHaveAttribute('data-aue-prop', 'gearList');
+});

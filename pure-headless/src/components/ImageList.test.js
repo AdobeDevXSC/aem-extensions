@@ -183,3 +183,21 @@ test('keeps authors in a mixed slider when a page reference fails and optional a
   expect(log).toHaveBeenCalledWith('Request for /x.model.json failed with status 403.');
   log.mockRestore();
 });
+
+test('marks adventure and article card fields with the properties of their fragments', () => {
+  usePageRefs.mockReturnValue({ pageRefs: [] });
+
+  const { container } = renderList({
+    style: 'image-grid',
+    _metadata: metadata,
+    imageListItems: [
+      { __typename: 'AdventureModel', _path: '/content/dam/a', title: 'Bali', activity: 'Surfing', adventureType: 'Beginner', tripLength: '6 Days', primaryImage: { _publishUrl: 'https://publish.example/a.jpg' } },
+      { __typename: 'ArticleModel', _path: '/content/dam/b', title: 'Ski', featuredImage: { _publishUrl: 'https://publish.example/b.jpg' } },
+    ],
+  });
+
+  const props = (selector) => [...container.querySelectorAll(selector)].map((element) => element.getAttribute('data-aue-prop'));
+  expect(props('.adventure-card [data-aue-prop]')).toEqual(['primaryImage', 'activity', 'title', 'adventureType', 'tripLength']);
+  expect(props('.article-card [data-aue-prop]')).toEqual(['featuredImage', 'title']);
+  expect(container.querySelector('[itemprop], [itemscope]')).toBeNull();
+});

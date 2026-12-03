@@ -32,6 +32,7 @@ function heroContent(article) {
       preTitle: name && `By ${name}`,
       style: 'hero',
       _path: article._path,
+      authorProps: { asset: 'featuredImage', preTitle: null },
     },
   };
 }

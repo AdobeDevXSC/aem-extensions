@@ -24,9 +24,10 @@ function PageRef({ content }) {
       {json && Object.keys(json).map((item) => {
         if (item.startsWith('title')) {
           const props = {
-            itemID: `urn:aemconnection:${content._path}/jcr:content/root/container/${item}`,
-            itemProp: 'jcr:title',
-            itemType: 'text',
+            'data-aue-resource': `urn:aemconnection:${content._path}/jcr:content/root/container/${item}`,
+            'data-aue-prop': 'jcr:title',
+            'data-aue-type': 'text',
+            'data-aue-label': 'Title',
           };
           const Element = `${json[item].type}`;
           return <Element {...props} key={json[item].id}>{json[item].text}</Element>;

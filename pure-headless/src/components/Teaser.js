@@ -13,15 +13,17 @@ import TextWithPlaceholders from './TextWithPlaceholders';
 import { linkManager } from '../utils/path';
 import './Teaser.css';
 
-const assetProps = {
-  'data-aue-prop': 'asset',
-  'data-aue-type': 'media',
-  'data-aue-label': 'Asset',
-};
-
+// A hero built from another fragment, such as an adventure, maps its fields to the properties of that
+// fragment with `authorProps`; a property mapped to null is derived and cannot be edited.
 function Teaser({ content, config, component = true }) {
   const inFrame = window.location !== window.parent.location;
   const { asset, style } = content;
+  const authorProps = content.authorProps || {};
+  const field = (name, type, label) => {
+    const prop = name in authorProps ? authorProps[name] : name;
+    return prop ? { 'data-aue-prop': prop, 'data-aue-type': type, 'data-aue-label': label } : {};
+  };
+  const assetProps = field('asset', 'media', 'Asset');
 
   const editorProps = {
     'data-aue-resource': `urn:aemconnection:${content._path}/jcr:content/data/master`,
@@ -40,20 +42,20 @@ function Teaser({ content, config, component = true }) {
             : <Image imageProps={assetProps} asset={asset} alt={content.title} />}
           <div className="content-block">
             {content.title && style === 'hero' && (
-              <h1 data-aue-prop="title" data-aue-type="text" data-aue-label="Title">{content.title}</h1>
+              <h1 {...field('title', 'text', 'Title')}>{content.title}</h1>
             )}
             {content.title && style === 'featured' && (
-              <h2 data-aue-prop="title" data-aue-type="text" data-aue-label="Title">{content.title}</h2>
+              <h2 {...field('title', 'text', 'Title')}>{content.title}</h2>
             )}
             <span className="seperator"></span>
             {content.preTitle && style === 'hero' && (
-              <h2 data-aue-prop="preTitle" data-aue-type="text" data-aue-label="Pre-Title">{content.preTitle}</h2>
+              <h2 {...field('preTitle', 'text', 'Pre-Title')}>{content.preTitle}</h2>
             )}
             {content.preTitle && style === 'featured' && (
-              <h5 data-aue-prop="preTitle" data-aue-type="text" data-aue-label="Pre-Title">{content.preTitle}</h5>
+              <h5 {...field('preTitle', 'text', 'Pre-Title')}>{content.preTitle}</h5>
             )}
             {content.description && style === 'featured' && (
-              <p data-aue-prop="description" data-aue-type="text" data-aue-label="Description">
+              <p {...field('description', 'text', 'Description')}>
                 <TextWithPlaceholders>{content.description.plaintext}</TextWithPlaceholders>
               </p>
             )}

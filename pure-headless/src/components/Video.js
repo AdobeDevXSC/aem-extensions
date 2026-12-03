@@ -33,9 +33,9 @@ function Video({ content }) {
         alt="Its the WKND!"
         src={`${videoSrc}/_jcr_content/renditions/cq5dam.zoom.2048.2048.jpeg`}
         width={412}
-        itemProp="asset"
-        itemType="media"
-        data-editor-itemlabel="Asset"
+        data-aue-prop="asset"
+        data-aue-type="media"
+        data-aue-label="Asset"
       />
       {display === 'video' && (
         <video
@@ -46,8 +46,9 @@ function Video({ content }) {
           loop
           src={videoSrc}
           poster={videoSrc}
-          itemProp="asset"
-          itemType="media"
+          data-aue-prop="asset"
+          data-aue-type="media"
+          data-aue-label="Asset"
         />
       )}
     </>

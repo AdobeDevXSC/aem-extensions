@@ -94,7 +94,7 @@ function ImageList({ content, config }) {
   };
 
   return (
-    <section className={`${content.style} list-container${adventureGrid ? ' adventure-grid' : ''}${authorGrid ? ' author-grid' : ''}`} {...editorProps} itemScope>
+    <section className={`${content.style} list-container${adventureGrid ? ' adventure-grid' : ''}${authorGrid ? ' author-grid' : ''}`} {...editorProps}>
       {title && <h4>{title}</h4>}
       <i className="arrow left" onClick={(e) => scroll(e.target.nextElementSibling, position - 300)}></i>
       <div className="list" id="list-container-body" onScroll={containerChange}>
@@ -158,11 +158,11 @@ function ArticleCard({ item, style }) {
         <Image
           asset={item.featuredImage}
           alt={item.title}
-          imageProps={{ itemProp: 'featuredImage' }}
+          imageProps={{ 'data-aue-prop': 'featuredImage', 'data-aue-type': 'media' }}
           width={grid ? 350 : 500}
           height={grid ? 320 : 360} />
         <div className="article-card-caption">
-          <span className="title" itemProp="title" itemType="text">{item.title}</span>
+          <span className="title" data-aue-prop="title" data-aue-type="text">{item.title}</span>
           {author && <span className="author">{author}</span>}
         </div>
       </Link>
@@ -220,7 +220,7 @@ function AdventureCard({ item, config, style }) {
     <Image
       asset={item.primaryImage}
       alt={item.title}
-      imageProps={{ itemProp: 'primaryImage' }}
+      imageProps={{ 'data-aue-prop': 'primaryImage', 'data-aue-type': 'media' }}
       width={grid ? 350 : 500}
       height={grid ? 320 : 360} />
   );
@@ -231,14 +231,14 @@ function AdventureCard({ item, config, style }) {
         <Link className="adventure-card-body" to={linkManager(item._path, config)}>
           <div className="adventure-card-image">
             {image}
-            {item.activity && <span className="adventure-card-activity" itemProp="activityLength" itemType="text">{item.activity}</span>}
+            {item.activity && <span className="adventure-card-activity" data-aue-prop="activity" data-aue-type="text">{item.activity}</span>}
           </div>
           <div className="adventure-card-caption">
-            <h3 className="title" itemProp="title" itemType="text">{item.title || item.name}</h3>
+            <h3 className="title" data-aue-prop="title" data-aue-type="text">{item.title || item.name}</h3>
             <div className="adventure-card-footer">
               <ul className="adventure-card-meta">
-                {item.adventureType && <li itemProp="activityType" itemType="text">{item.adventureType}</li>}
-                {item.tripLength && <li itemProp="tripLength" itemType="text">{item.tripLength}</li>}
+                {item.adventureType && <li data-aue-prop="adventureType" data-aue-type="text">{item.adventureType}</li>}
+                {item.tripLength && <li data-aue-prop="tripLength" data-aue-type="text">{item.tripLength}</li>}
               </ul>
               <span className="adventure-card-arrow" aria-hidden="true">&rarr;</span>
             </div>
@@ -252,13 +252,13 @@ function AdventureCard({ item, config, style }) {
     <div className="list-item" {...editorProps}>
       {image}
       <Link name={item.title || item.name} to={linkManager(item._path, config)}>
-        <span className="title" itemProp="title" itemType="text">{item.title || item.name}</span>
+        <span className="title" data-aue-prop="title" data-aue-type="text">{item.title || item.name}</span>
         {grid && (
           <div className="details">
             <ul>
-              <li itemProp="activityType" itemType="text">{item.adventureType}</li>
-              <li itemProp="activityLength" itemType="text">{item.activity}</li>
-              <li itemProp="tripLength" itemType="text">{item.tripLength}</li>
+              <li data-aue-prop="adventureType" data-aue-type="text">{item.adventureType}</li>
+              <li data-aue-prop="activity" data-aue-type="text">{item.activity}</li>
+              <li data-aue-prop="tripLength" data-aue-type="text">{item.tripLength}</li>
             </ul>
           </div>
         )}

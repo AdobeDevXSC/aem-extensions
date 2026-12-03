@@ -51,3 +51,14 @@ test('leaves out what the configuration and the screens do not have', () => {
   expect(screen.queryByRole('list')).toBeNull();
   expect(screen.getByText('version 1.0')).toBeInTheDocument();
 });
+
+test('opens the editor on the page of the app, including its path and route', () => {
+  window.history.pushState({}, '', '/pure-headless/index.html#/site/en/about-us/about-us');
+
+  renderFooter(config);
+
+  expect(screen.getByRole('link', { name: 'Open in Editor' })).toHaveAttribute(
+    'href',
+    `https://experience.adobe.com/#/aem/editor/canvas/${window.location.host}/pure-headless/index.html#/site/en/about-us/about-us`
+  );
+});

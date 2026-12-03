@@ -43,7 +43,7 @@ function Footer({ config }) {
         <span>{getAemConfig().aemHost}</span>
         <span>{getProject()}</span>
         <span>
-          <a href={`https://experience.adobe.com/#/aem/editor/canvas/${window.location.host}${window.location.hash.slice(1)}`} target="_blank" rel="noreferrer">Open in Editor</a>
+          <a href={`https://experience.adobe.com/#/aem/editor/canvas/${window.location.host}${window.location.pathname}${window.location.hash}`} target="_blank" rel="noreferrer">Open in Editor</a>
         </span>
       </div>
     </>
