@@ -1,23 +1,25 @@
-name: Deploy App Builder to PROD
+name: Deploy App Builder
 
 on:
   push:
     branches:
       - main
+      - stage
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: app-builder-prod
+  group: app-builder-${{ github.ref_name == 'stage' && 'stage' || 'prod' }}
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy to Prod
+    name: Deploy to ${{ github.ref_name == 'stage' && 'STAGE' || 'PROD' }}
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stage'
     runs-on: ubuntu-latest
-    environment: PROD
+    environment: ${{ github.ref_name == 'stage' && 'STAGE' || 'PROD' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -33,6 +35,7 @@ jobs:
             src/aem-cf-console-admin-1/apps/pure-headless/package-lock.json
       - name: Validate deployment configuration
         env:
+          DEPLOY_ENVIRONMENT: ${{ github.ref_name == 'stage' && 'STAGE' || 'PROD' }}
           AIO_RUNTIME_AUTH: ${{ secrets.AIO_RUNTIME_AUTH }}
           AIO_RUNTIME_NAMESPACE: ${{ vars.AIO_RUNTIME_NAMESPACE }}
           AIO_RUNTIME_APIHOST: ${{ vars.AIO_RUNTIME_APIHOST }}
@@ -50,7 +53,7 @@ jobs:
           ];
           const missing = required.filter((name) => !process.env[name]?.trim());
           for (const name of missing) {
-            console.error(`::error::Missing ${name} in the PROD environment.`);
+            console.error(`::error::Missing ${name} in the ${process.env.DEPLOY_ENVIRONMENT} environment.`);
           }
           if (missing.length) process.exit(1);
           NODE

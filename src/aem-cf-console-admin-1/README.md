@@ -6,14 +6,15 @@ demo apps it opens.
 
 ## What it does
 
-- **Preview** opens `https://102588-424goldmagpie.adobeio-static.net/?aemHost=…&imsToken=…` in a new tab (the WKND landing page).
+- **Preview** opens `/?aemHost=…&imsToken=…` on the extension's deployed CDN in a new tab (the WKND landing page).
 - **In-Context Editing** opens the same app in Universal Editor at `https://experience.adobe.com/#/@<imsOrg>/aem/editor/canvas/…`.
 
 Both read `aemHost`, `auth.imsToken` and (for editing) `auth.imsOrg` from the host's
 shared context on every click, URL-encode them, and show an error toast if one is
-missing. The target app URL is hard-coded in
-[web-src/src/extension.js](./web-src/src/extension.js); change it there for another
-workspace. In-context editing also needs a site set up for Universal Editor and the
+missing. On an HTTPS `*.adobeio-static.net` deployment the target uses the current
+origin, keeping `STAGE` and `PROD` separate. Local and other previews use
+`https://102588-424goldmagpie.adobeio-static.net/`.
+In-context editing also needs a site set up for Universal Editor and the
 right AEM permissions.
 
 **Demo-only token handoff.** The links carry a bearer token. Use short-lived demo
@@ -67,6 +68,11 @@ proxy. Images load directly from AEM Publish. Each app has its own README
 Register with `https://102588-424goldmagpie.adobeio-static.net/wkndheadless-extension.html`
 and the **AEM CF Console** service. `/index.html` is the landing page, not the
 extension.
+
+For staging, register
+`https://102588-424goldmagpie-stage.adobeio-static.net/wkndheadless-extension.html`
+with the same service. Pushes to `stage` deploy using the GitHub `STAGE` environment;
+pushes to `main` use `PROD`.
 
 Deploy with `npm run deploy` (actions and web assets) or `npm run deploy:wknd`
 (web assets only). Both extension pages and the demo apps must be uploaded as one

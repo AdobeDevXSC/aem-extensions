@@ -39,7 +39,8 @@ Both share the App Builder workspace, the Runtime package `aem`, and the CDN ori
 ## Configuration
 
 Local values go in the git-ignored `.env` (`aio app use` generates the Runtime
-part). In CI the same names come from the GitHub `PROD` environment.
+part). In CI the same names come from the GitHub `PROD` or `STAGE` environment,
+each configured with its own Adobe workspace credentials and Runtime namespace.
 
 | Name | GitHub | Needed for |
 | --- | --- | --- |
@@ -78,10 +79,11 @@ extension's README.
 | Undeploy | `aio app undeploy` |
 
 **CI.** [deploy_prod.yml](./.github/workflows/deploy_prod.yml) runs on every push
-to `main` and on **Run workflow**, in the `PROD` environment. It validates the
+to `main` (`PROD`) and `stage` (`STAGE`). **Run workflow** uses the selected branch;
+deployment is restricted to these two branches. It validates the
 settings above, installs the root and app dependencies (npm cache, in parallel)
-with the `aio` CLI, runs the tests, then runs `aio app deploy` for the application
-and both extensions with their actions. Deployments are serialized, use Runtime
+with the `aio` CLI, runs the tests, then runs `npm run deploy` for the application
+and both extensions with their actions. Deployments are serialized per environment, use Runtime
 credentials directly (no `.env`), and don't publish to Exchange or change log
 forwarding.
 
@@ -91,6 +93,11 @@ once via `npm run deploy:wknd`. Do not deploy individual extensions' web assets 
 use bare `aio app deploy`: those uploads remove the other extension and demo apps.
 CI checks that both extension pages and all demo app entry pages are available
 after deployment.
+
+The `stage` branch deploys to `https://102588-424goldmagpie-stage.adobeio-static.net`.
+Register its extension pages separately in AEM using that origin instead of the
+production origin below. WKND menu links stay on the deployed CDN, so staging
+opens staging apps and production opens production apps.
 
 **Redeploying a published app.** A published app in the Production workspace can't
 be deployed until an enterprise organization administrator revokes it in the Adobe

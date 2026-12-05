@@ -8,7 +8,7 @@ let items;
 let context;
 
 beforeEach(async () => {
-  global.window = { open: jest.fn() };
+  global.window = { open: jest.fn(), location: new URL('https://localhost:9080/') };
   context = {
     aemHost: 'author-demo.adobeaemcloud.com',
     auth: {
@@ -75,6 +75,35 @@ test('In-Context Editing puts connection parameters on the embedded app URL and 
     '_blank',
     'noopener,noreferrer',
   );
+});
+
+test.each([
+  'https://102588-424goldmagpie-stage.adobeio-static.net',
+  'https://102588-424goldmagpie.adobeio-static.net',
+])('both menu options stay on their deployed CDN (%s)', (origin) => {
+  global.window.location = new URL(`${origin}/wkndheadless-extension.html`);
+  items[0].subItems[0].onClick();
+  const previewUrl = new URL(global.window.open.mock.calls[0][0]);
+  expect(previewUrl.origin + previewUrl.pathname).toBe(`${origin}/`);
+  expect(previewUrl.searchParams.get('imsToken')).toBe(context.auth.imsToken);
+
+  items[0].subItems[1].onClick();
+  const editorUrl = new URL(global.window.open.mock.calls[1][0]);
+  const prefix = `#/@${encodeURIComponent(context.auth.imsOrg)}/aem/editor/canvas/`;
+  expect(editorUrl.hash.startsWith(prefix)).toBe(true);
+  const embeddedUrl = new URL(`https://${editorUrl.hash.slice(prefix.length)}`);
+  expect(embeddedUrl.origin + embeddedUrl.pathname).toBe(`${origin}/`);
+  expect(embeddedUrl.searchParams.get('imsToken')).toBe(context.auth.imsToken);
+});
+
+test.each([
+  'https://localhost:9080',
+  'https://102588-424goldmagpie-stage.adobeio-static.net.example.com',
+  'http://102588-424goldmagpie-stage.adobeio-static.net',
+])('non-CDN previews keep the production demo target (%s)', (origin) => {
+  global.window.location = new URL(origin);
+  items[0].subItems[0].onClick();
+  expect(new URL(global.window.open.mock.calls[0][0]).origin).toBe('https://102588-424goldmagpie.adobeio-static.net');
 });
 
 test.each([undefined, '', '   ', 42])(
