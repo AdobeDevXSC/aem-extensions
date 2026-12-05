@@ -30,7 +30,6 @@ jobs:
           AIO_RUNTIME_AUTH: ${{ secrets.AIO_RUNTIME_AUTH }}
           AIO_RUNTIME_NAMESPACE: ${{ vars.AIO_RUNTIME_NAMESPACE }}
           AIO_RUNTIME_APIHOST: ${{ vars.AIO_RUNTIME_APIHOST }}
-          SERVICE_API_KEY: ${{ secrets.SERVICE_API_KEY }}
           CLIENTID: ${{ vars.CLIENTID }}
           CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
           TECHNICALACCID: ${{ vars.TECHNICALACCID }}
@@ -48,9 +47,6 @@ jobs:
             console.error(`::error::Missing ${name} in the PROD environment.`);
           }
           if (missing.length) process.exit(1);
-          if (!process.env.SERVICE_API_KEY?.trim()) {
-            console.warn('::warning::SERVICE_API_KEY is not configured. Calls to publish-events must supply apiKey.');
-          }
           NODE
       - name: Install dependencies
         run: |
@@ -90,7 +86,6 @@ jobs:
           AIO_RUNTIME_AUTH: ${{ secrets.AIO_RUNTIME_AUTH }}
           AIO_RUNTIME_NAMESPACE: ${{ vars.AIO_RUNTIME_NAMESPACE }}
           AIO_RUNTIME_APIHOST: ${{ vars.AIO_RUNTIME_APIHOST }}
-          SERVICE_API_KEY: ${{ secrets.SERVICE_API_KEY }}
           AEM_PUBLISH_HOST: ${{ vars.AEM_PUBLISH_HOST }}
           PROXY_ALLOWED_ORIGINS: ${{ vars.PROXY_ALLOWED_ORIGINS }}
           AEM_ASSETS_HOST: ${{ vars.AEM_ASSETS_HOST }}
