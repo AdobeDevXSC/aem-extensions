@@ -73,7 +73,7 @@ jobs:
           npm test -- --runInBand
           npm run test:wknd
       - name: Authenticate with Adobe IMS
-        uses: adobe/aio-apps-action@3.3.0
+        uses: adobe/aio-apps-action@4.1.0
         with:
           os: ubuntu-latest
           command: oauth_sts
