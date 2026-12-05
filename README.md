@@ -161,8 +161,8 @@ deployments need approval. The older stage workflow is now manual-only and
 still requires its separate stage secrets.
 
 The PDF accessibility worker also needs the `PDF_SERVICES_CLIENT_ID` and
-`PDF_SERVICES_CLIENT_SECRET` secrets, and the `AEM_ASSETS_HOST` variable, in each
-GitHub environment used for deployment (see
+`PDF_SERVICES_CLIENT_SECRET` secrets in each GitHub environment used for
+deployment (see
 [the checker's configuration](#pdf-accessibility-checker-assets-view-extension)).
 
 A published App Builder app in the Production workspace cannot be redeployed until
@@ -272,14 +272,19 @@ the GitHub `PROD` environment):
 
 | Variable | GitHub configuration | Purpose |
 | --- | --- | --- |
-| `AEM_ASSETS_HOST` | Variable | Exact author origin, e.g. `https://author-p123-e456.adobeaemcloud.com` |
+| `AEM_ASSETS_HOST` | Variable (optional) | Pins the checker to one author origin, e.g. `https://author-p123-e456.adobeaemcloud.com`. Leave it unset so the extension works from any AEM Cloud author the user opens it in |
 | `PDF_SERVICES_CLIENT_ID` | Secret | PDF Services client ID |
 | `PDF_SERVICES_CLIENT_SECRET` | Secret | PDF Services client secret |
 
-These are server-side Runtime inputs, not browser settings (`AEM_ASSETS_HOST` is
-used by both actions; the PDF Services credentials only by the worker). Without
-credentials or a valid author origin the check records a configuration error on
-the asset and the panel shows it; existing apps continue to work. All AEM reads and
+These are server-side Runtime inputs, not browser settings (the PDF Services
+credentials are used only by the worker). The Assets UI sends the author origin it
+runs in, and the actions accept only an `https://author-*.adobeaemcloud.com`
+origin; if `AEM_ASSETS_HOST` is set, the request must match it exactly. Without
+the credentials the check records a configuration error on
+the asset and the panel shows it; existing apps continue to work. Because the PDF
+Services credentials are yours, anyone with an Adobe login who can reach the
+action can use your quota from their own AEM; set `AEM_ASSETS_HOST` to restrict it
+to your author. All AEM reads and
 writes (original PDF, new version, metadata, tags) use the signed-in user's token and
 permissions, so the user needs write access to the asset; no service credentials
 are used. If a very large tagged PDF cannot finish within the worker's timeout, the
@@ -431,7 +436,7 @@ You can generate this file using the command `aio app use`.
 # AIO_RUNTIME_NAMESPACE=
 
 ## PDF Accessibility Checker (see its section for details)
-# AEM_ASSETS_HOST=
+# AEM_ASSETS_HOST=   (optional: pins the PDF checker to one author origin)
 # PDF_SERVICES_CLIENT_ID=
 # PDF_SERVICES_CLIENT_SECRET=
 ```

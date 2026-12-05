@@ -91,9 +91,23 @@ test.each([
   [{ assetPath: undefined }, 400],
   [{ AEM_ASSETS_HOST: 'https://127.0.0.1' }, 503],
   [{ aemHost: 'https://author-other.adobeaemcloud.com' }, 403],
+  [{ AEM_ASSETS_HOST: '', aemHost: 'https://127.0.0.1' }, 400],
+  [{ AEM_ASSETS_HOST: '', aemHost: 'http://author-demo.adobeaemcloud.com' }, 400],
+  [{ AEM_ASSETS_HOST: '', aemHost: 'https://author-demo.adobeaemcloud.com.evil.example' }, 400],
+  [{ AEM_ASSETS_HOST: undefined, aemHost: undefined }, 400],
 ])('rejects invalid requests before touching AEM (%j)', async (override, code) => {
   expect((await main({ ...params, ...override })).error.statusCode).toBe(code);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+test('without AEM_ASSETS_HOST, uses the author origin the Assets UI sent', async () => {
+  const other = 'https://author-other.adobeaemcloud.com';
+  fetch.mockImplementation(async (url) => {
+    expect(url.startsWith(other)).toBe(true);
+    return { ok: true, status: 200, json: async () => ({ properties: { metadata: {} } }) };
+  });
+  const result = await main({ ...params, AEM_ASSETS_HOST: '', aemHost: `${other}/`, operation: 'status' });
+  expect(result.body).toEqual({ state: 'none' });
 });
 
 describe('status', () => {

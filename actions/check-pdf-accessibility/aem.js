@@ -150,11 +150,19 @@ async function readAssetMetadata(host, assetPath, token) {
   return all.metadata && typeof all.metadata === 'object' ? all.metadata : {};
 }
 
+const AUTHOR_ORIGIN = /^https:\/\/author-[a-zA-Z0-9-]+\.adobeaemcloud\.com\/?$/;
+
+// The host comes from the Assets UI that sent the request. AEM_ASSETS_HOST optionally pins it to one author origin.
 function authorHost(params) {
   const configuredHost = params.AEM_ASSETS_HOST;
-  if (typeof configuredHost !== 'string' ||
-      !/^https:\/\/author-[a-zA-Z0-9-]+\.adobeaemcloud\.com\/?$/.test(configuredHost)) {
-    throw new ActionError(503, 'Configure AEM_ASSETS_HOST with your HTTPS AEM Cloud author origin.');
+  if (configuredHost === undefined || configuredHost === null || configuredHost === '') {
+    if (typeof params.aemHost !== 'string' || !AUTHOR_ORIGIN.test(params.aemHost)) {
+      throw new ActionError(400, 'The request must include the HTTPS AEM Cloud author origin it came from.');
+    }
+    return new URL(params.aemHost).origin;
+  }
+  if (typeof configuredHost !== 'string' || !AUTHOR_ORIGIN.test(configuredHost)) {
+    throw new ActionError(503, 'AEM_ASSETS_HOST, when set, must be your HTTPS AEM Cloud author origin.');
   }
   const host = new URL(configuredHost).origin;
   if (params.aemHost !== host && params.aemHost !== `${host}/`) {
