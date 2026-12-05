@@ -1,8 +1,27 @@
 # 424GoldMagpie
 
-Welcome to my Adobe I/O Application!
+An Adobe App Builder project for AEM as a Cloud Service. It contains **two AEM
+extensions**, the Runtime actions behind them, and three WKND demo front ends.
 
-## WKND React and Next.js apps
+## AEM extensions
+
+| Extension | Extension point | Where it appears in AEM | Entry page | Runtime actions | Docs |
+| --- | --- | --- | --- | --- | --- |
+| **WKND Headless** | `aem/cf-console-admin/1` | A **WKND Headless** dropdown (Preview, In-Context Editing) in the Content Fragments Console header | `wkndheadless-extension.html` | None | [Details](#wknd-headless-cf-console-extension) |
+| **PDF Accessibility Checker** | `aem/assets/assetsview/1` | **Check PDF accessibility** in the Assets View selection action bar, and a **PDF accessibility** panel in the Details View | `pdf-accessibility-extension.html` | `check-pdf-accessibility`, `check-pdf-accessibility-worker` | [Details](#pdf-accessibility-checker-assets-view-extension) |
+
+Each extension lives in its own `src/` folder (`src/aem-cf-console-admin-1/` and
+`src/aem-assets-assetsview-1/`) and is registered separately in AEM Extension
+Manager as a Bring Your Own extension. Deploying files does not create or update
+those registrations. Both are listed in the root [app.config.yaml](./app.config.yaml),
+and `aio app deploy` builds and deploys both along with all Runtime actions.
+
+The project also contains the [WKND demo apps](#wknd-demo-apps) that the first
+extension links to, plus a [CORS proxy](#aem-demo-cors-proxy) action they share.
+
+## WKND demo apps
+
+### WKND React and Next.js apps
 
 The WKND apps have moved into [react-app/](./react-app/) and
 [next-js/](./next-js/). Both use the existing AEM proxy, one landing page, and
@@ -40,7 +59,7 @@ editing either app. Localhost and other previews continue using the existing
 hosted demo proxy. Images still load directly from AEM Publish; proxy forwarding,
 allowed upstream hosts, and authentication are unchanged.
 
-## Pure headless app
+### Pure headless app
 
 [pure-headless/](./pure-headless/) is migrated from
 [lamontacrook/aem-pure-headless](https://github.com/lamontacrook/aem-pure-headless)
@@ -131,7 +150,7 @@ uses the GitHub environment named `PROD`. Configure that environment with:
 
 The workflow validates required settings, installs root and frontend
 dependencies, runs unit tests, and builds and deploys all Runtime actions and
-web assets, including the WKND landing page, both apps, and the header extension.
+web assets, including the WKND landing page, both apps, and both extensions' pages.
 Deployments are serialized. It uses Runtime credentials directly without
 writing or committing `.env`; an `ENV` secret is not needed.
 
@@ -141,16 +160,25 @@ required reviewers and deployment branch restrictions on `PROD` if production
 deployments need approval. The older stage workflow is now manual-only and
 still requires its separate stage secrets.
 
-## Config
+The PDF accessibility worker also needs the `PDF_SERVICES_CLIENT_ID` and
+`PDF_SERVICES_CLIENT_SECRET` secrets, and the `AEM_ASSETS_HOST` variable, in each
+GitHub environment used for deployment (see
+[the checker's configuration](#pdf-accessibility-checker-assets-view-extension)).
 
-### AEM Assets View PDF accessibility extension
+A published App Builder app in the Production workspace cannot be redeployed until
+an enterprise organization administrator revokes it in the Adobe Exchange Manage
+panel; republish it afterwards.
 
-The separate `aem/assets/assetsview/1` extension adds **Check PDF accessibility**
+## AEM extensions in detail
+
+### PDF Accessibility Checker (Assets View extension)
+
+The `aem/assets/assetsview/1` extension adds **Check PDF accessibility**
 to the selection action bar for one or more `.pdf` assets in Assets, Collections,
 Recent, or Search, and a **PDF accessibility** panel to the Details View side rail.
 It does not appear in the action bar for folders, other file types, mixed
 selections, or Trash; the panel says it is for PDFs only on other assets.
-The existing Content Fragments extension is unchanged.
+The WKND Headless extension is separate and unchanged.
 
 Checks are manual: nothing runs automatically on upload. The extension only sends
 the author host, asset path and the signed-in user's token to the Runtime action
@@ -316,9 +344,10 @@ Automated checks cover only machine-verifiable PDF/UA and WCAG requirements.
 Manually review reading order, meaningful alternative text, and all report items
 requiring human checks. See [Adobe's checker documentation](https://developer.adobe.com/document-services/docs/overview/pdf-services-api/howtos/pdf-accessibility-checker-api).
 
-### WKND Headless CF Console header extension
+### WKND Headless CF Console extension
 
-Use this **Extension URL** in AEM Extension Manager's Bring Your Own extension form:
+Use this **Extension URL** in AEM Extension Manager's Bring Your Own extension form
+(supported service: **AEM CF Console**):
 
 ```text
 https://102588-424goldmagpie.adobeio-static.net/wkndheadless-extension.html
@@ -372,7 +401,7 @@ not publish or update an Exchange registration. Allow pop-ups for the
 console/extension if the browser blocks new tabs. Editing also requires a site
 configured for Universal Editor and the appropriate AEM permissions.
 
-### AEM demo CORS proxy
+## AEM demo CORS proxy
 
 The `aem/aem-cors-proxy` action allows HTTPS `*.github.io` origins and HTTP/HTTPS loopback previews (`localhost`, `127.0.0.1`, and `[::1]`) without per-fork configuration. `PROXY_ALLOWED_ORIGINS` can add explicit custom origins.
 
@@ -388,6 +417,8 @@ npx --no-install eslint actions/aem-cors-proxy/index.js test/aem-cors-proxy.test
 aio app deploy --action aem/aem-cors-proxy --no-web-assets --no-publish --no-log-forwarding-update
 ```
 
+## Project configuration
+
 ### `.env`
 
 You can generate this file using the command `aio app use`. 
@@ -398,6 +429,11 @@ You can generate this file using the command `aio app use`.
 ## please provide your Adobe I/O Runtime credentials
 # AIO_RUNTIME_AUTH=
 # AIO_RUNTIME_NAMESPACE=
+
+## PDF Accessibility Checker (see its section for details)
+# AEM_ASSETS_HOST=
+# PDF_SERVICES_CLIENT_ID=
+# PDF_SERVICES_CLIENT_SECRET=
 ```
 
 ### `app.config.yaml`
