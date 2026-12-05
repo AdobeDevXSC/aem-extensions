@@ -68,7 +68,8 @@ jobs:
           status=0
           for pid in "${pids[@]}"; do wait "$pid" || status=1; done
           [ "$status" -eq 0 ] && aio --version
-          exit "$status"      - name: Test
+          exit "$status"
+      - name: Test
         run: |
           npm test -- --runInBand
           npm run test:wknd
