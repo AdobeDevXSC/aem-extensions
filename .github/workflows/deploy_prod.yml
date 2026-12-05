@@ -20,11 +20,11 @@ jobs:
     environment: PROD
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Use Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/checkout@v7
+      - name: Use Node.js 22
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -54,7 +54,7 @@ jobs:
           }
           if (missing.length) process.exit(1);
           NODE
-      - name: Install dependencies
+      - name: Install dependencies and the aio CLI
         run: |
           apps=src/aem-cf-console-admin-1/apps
           pids=()
@@ -62,15 +62,13 @@ jobs:
             npm ci --prefix "$dir" --no-audit --no-fund &
             pids+=("$!")
           done
+          # Without sudo, this uses the restored npm cache; it runs alongside the installs above.
+          npm install -g @adobe/aio-cli@11.2.0 --no-audit --no-fund &
+          pids+=("$!")
           status=0
           for pid in "${pids[@]}"; do wait "$pid" || status=1; done
-          exit "$status"
-      - name: Setup CLI
-        uses: adobe/aio-cli-setup-action@1.3.0
-        with:
-          os: ubuntu-latest
-          version: 11.1.2
-      - name: Test
+          [ "$status" -eq 0 ] && aio --version
+          exit "$status"      - name: Test
         run: |
           npm test -- --runInBand
           npm run test:wknd
