@@ -103,4 +103,10 @@ jobs:
           PDF_SERVICES_CLIENT_SECRET: ${{ secrets.PDF_SERVICES_CLIENT_SECRET }}
           CI: 'true'
           NEXT_TELEMETRY_DISABLED: '1'
-        run: aio app deploy --no-publish --no-log-forwarding-update
+        run: npm run deploy
+      - name: Verify deployed web pages
+        run: |
+          base="https://${{ vars.AIO_RUNTIME_NAMESPACE }}.adobeio-static.net"
+          for page in index.html wkndheadless-extension.html pdf-accessibility-extension.html react-app/index.html next-js/index.html pure-headless/index.html; do
+            curl --fail --silent --show-error --retry 3 --retry-all-errors --output /dev/null "$base/$page"
+          done

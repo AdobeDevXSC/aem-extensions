@@ -72,7 +72,7 @@ extension's README.
 
 | Task | Command |
 | --- | --- |
-| Deploy everything | `aio app deploy` |
+| Deploy everything | `npm run deploy` |
 | Deploy web assets only | `npm run deploy:wknd` (does not update actions) |
 | Deploy one action | `aio app deploy --action aem/<name> --no-web-assets --no-publish --no-log-forwarding-update` |
 | Undeploy | `aio app undeploy` |
@@ -84,6 +84,13 @@ with the `aio` CLI, runs the tests, then runs `aio app deploy` for the applicati
 and both extensions with their actions. Deployments are serialized, use Runtime
 credentials directly (no `.env`), and don't publish to Exchange or change log
 forwarding.
+
+The CDN is shared: each web deployment replaces its contents. `npm run deploy`
+deploys actions without web assets, then deploys the combined application bundle
+once via `npm run deploy:wknd`. Do not deploy individual extensions' web assets or
+use bare `aio app deploy`: those uploads remove the other extension and demo apps.
+CI checks that both extension pages and all demo app entry pages are available
+after deployment.
 
 **Redeploying a published app.** A published app in the Production workspace can't
 be deployed until an enterprise organization administrator revokes it in the Adobe

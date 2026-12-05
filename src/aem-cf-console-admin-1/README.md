@@ -68,6 +68,10 @@ Register with `https://102588-424goldmagpie.adobeio-static.net/wkndheadless-exte
 and the **AEM CF Console** service. `/index.html` is the landing page, not the
 extension.
 
+Deploy with `npm run deploy` (actions and web assets) or `npm run deploy:wknd`
+(web assets only). Both extension pages and the demo apps must be uploaded as one
+combined bundle because separate web deployments replace the shared CDN contents.
+
 To preview locally, run `aio app run --extension aem/cf-console-admin/1` from the
 repository root, accept the certificate at `https://localhost:9080`, then open the CF
 Console with all three parameters before the `#`:
