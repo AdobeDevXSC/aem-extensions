@@ -4,8 +4,8 @@ jest.mock('@adobe/aio-sdk', () => ({
 }));
 
 const fetch = require('node-fetch');
-const { main } = require('../actions/check-pdf-accessibility');
-const { FIELDS } = require('../actions/check-pdf-accessibility/aem');
+const { main } = require('../src/aem-assets-assetsview-1/actions/check-pdf-accessibility');
+const { FIELDS } = require('../src/aem-assets-assetsview-1/actions/check-pdf-accessibility/aem');
 
 const HOST = 'https://author-demo.adobeaemcloud.com';
 const ASSET = '/content/dam/wknd/Accessible Guide.PDF';

@@ -16,7 +16,7 @@ jest.mock('@adobe/pdfservices-node-sdk', () => ({
 const fetch = require('node-fetch');
 const { Readable } = require('node:stream');
 const sdk = require('@adobe/pdfservices-node-sdk');
-const { main } = require('../actions/check-pdf-accessibility-worker');
+const { main } = require('../src/aem-assets-assetsview-1/actions/check-pdf-accessibility-worker');
 
 const HOST = 'https://author-demo.adobeaemcloud.com';
 const ASSET = '/content/dam/wknd/Accessible Guide.PDF';

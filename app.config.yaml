@@ -5,48 +5,7 @@ extensions:
     $include: src/aem-assets-assetsview-1/ext.config.yaml
 
 application:
-  actions: actions
-  web: landing
+  web: src/aem-cf-console-admin-1/apps/landing
   dist: dist/application
   hooks:
     build-static: npm run build:wknd
-  runtimeManifest:
-    packages:
-      aem:
-        license: Apache-2.0
-        actions:
-          check-pdf-accessibility:
-            function: actions/check-pdf-accessibility/index.js
-            web: 'yes'
-            runtime: nodejs:22
-            inputs:
-              LOG_LEVEL: info
-              AEM_ASSETS_HOST: $AEM_ASSETS_HOST
-            annotations:
-              require-adobe-auth: true
-              final: true
-              provide-api-key: true
-          check-pdf-accessibility-worker:
-            function: actions/check-pdf-accessibility-worker/index.js
-            runtime: nodejs:22
-            limits:
-              timeout: 600000
-              memory: 512
-            inputs:
-              LOG_LEVEL: info
-              AEM_ASSETS_HOST: $AEM_ASSETS_HOST
-              PDF_SERVICES_CLIENT_ID: $PDF_SERVICES_CLIENT_ID
-              PDF_SERVICES_CLIENT_SECRET: $PDF_SERVICES_CLIENT_SECRET
-            annotations:
-              final: true
-          aem-cors-proxy:
-            function: actions/aem-cors-proxy/index.js
-            web: raw
-            runtime: nodejs:22
-            inputs:
-              AEM_HOST: $AEM_PUBLISH_HOST
-              ALLOWED_ORIGINS: $PROXY_ALLOWED_ORIGINS
-            annotations:
-              require-adobe-auth: false
-              web-custom-options: true
-              final: true

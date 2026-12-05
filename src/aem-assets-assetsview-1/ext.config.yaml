@@ -2,4 +2,34 @@ operations:
   view:
     - type: web
       impl: pdf-accessibility-extension.html
+actions: actions
 web: web-src
+runtimeManifest:
+  packages:
+    aem:
+      license: Apache-2.0
+      actions:
+        check-pdf-accessibility:
+          function: actions/check-pdf-accessibility/index.js
+          web: 'yes'
+          runtime: nodejs:22
+          inputs:
+            LOG_LEVEL: info
+            AEM_ASSETS_HOST: $AEM_ASSETS_HOST
+          annotations:
+            require-adobe-auth: true
+            final: true
+            provide-api-key: true
+        check-pdf-accessibility-worker:
+          function: actions/check-pdf-accessibility-worker/index.js
+          runtime: nodejs:22
+          limits:
+            timeout: 600000
+            memory: 512
+          inputs:
+            LOG_LEVEL: info
+            AEM_ASSETS_HOST: $AEM_ASSETS_HOST
+            PDF_SERVICES_CLIENT_ID: $PDF_SERVICES_CLIENT_ID
+            PDF_SERVICES_CLIENT_SECRET: $PDF_SERVICES_CLIENT_SECRET
+          annotations:
+            final: true

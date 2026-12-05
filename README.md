@@ -22,7 +22,7 @@ Runtime actions they rely on, and the web apps one of them links to.
 | **PDF Accessibility Checker** | AEM extension (`aem/assets/assetsview/1`) | Checks PDFs in AEM Assets with Adobe PDF Services, auto-tags failures, and reports the result on the asset |
 | `check-pdf-accessibility`, `check-pdf-accessibility-worker` | Runtime actions | Back end of the PDF Accessibility Checker |
 | `aem-cors-proxy` | Runtime action | Read-only CORS proxy used by the WKND demo apps |
-| `react-app`, `next-js`, `pure-headless`, `landing` | Static web apps on the CDN | WKND demo front ends and their landing page |
+| `react-app`, `next-js`, `pure-headless`, `landing` | Static web apps on the CDN (in `src/aem-cf-console-admin-1/apps/`) | WKND demo front ends and their landing page |
 
 Both extensions are registered separately in AEM Extension Manager as Bring Your
 Own (BYO) extensions. Deploying this project does **not** create or change those
@@ -38,7 +38,7 @@ registrations (see [Registering an extension in AEM](#registering-an-extension-i
 | **Page it registers** | `wkndheadless-extension.html` | `pdf-accessibility-extension.html` |
 | **Runtime actions** | None of its own | `check-pdf-accessibility`, `check-pdf-accessibility-worker` |
 | **Via the web apps it opens** | `aem-cors-proxy` | None |
-| **Web assets** | Landing page, `react-app`, `next-js`, `pure-headless` (all served from the same CDN) | Its own page and scripts only |
+| **Web assets** | Landing page, `react-app`, `next-js`, `pure-headless` (in `src/aem-cf-console-admin-1/apps/`, served from the same CDN) | Its own page and scripts only |
 | **External services** | AEM Publish (GraphQL persisted queries, experience fragments), Experience Cloud (in-context editing) | Adobe PDF Services (Accessibility Checker and Auto-Tag), AEM Author (Assets HTTP API, upload API, tags) |
 | **Secrets and variables** | `AEM_PUBLISH_HOST`, `PROXY_ALLOWED_ORIGINS` (proxy defaults, optional) | `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET`, `AEM_ASSETS_HOST` (optional) |
 | **Whose token is used** | The signed-in user's, passed to the demo app in the URL | The signed-in user's, for all AEM reads and writes |
@@ -199,14 +199,16 @@ pass.
 
 ## Runtime actions
 
-All actions are in the `aem` package ([app.config.yaml](./app.config.yaml)),
-Node.js 22.
+Each extension declares its own actions in its `ext.config.yaml`
+(`runtimeManifest`, with `actions: actions` beside it). Both use the Runtime package
+`aem` (Node.js 22), so URLs stay `/api/v1/web/aem/<action>`, and the checker
+starts its worker as `aem/check-pdf-accessibility-worker`: keep the package name.
 
-| Action | Web | Auth | Used by | Inputs |
-| --- | --- | --- | --- | --- |
-| `check-pdf-accessibility` | yes | Adobe IMS | PDF Accessibility Checker | `AEM_ASSETS_HOST` (optional) |
-| `check-pdf-accessibility-worker` | no (invoked by the action above; 10-minute timeout) | none (invoked internally) | PDF Accessibility Checker | `AEM_ASSETS_HOST` (optional), `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET` |
-| `aem-cors-proxy` | yes (raw) | none (origin allow-list instead) | WKND demo apps | `AEM_PUBLISH_HOST`, `PROXY_ALLOWED_ORIGINS` |
+| Action | Source | Web | Auth | Used by | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| `check-pdf-accessibility` | `src/aem-assets-assetsview-1/actions/` | yes | Adobe IMS | PDF Accessibility Checker | `AEM_ASSETS_HOST` (optional) |
+| `check-pdf-accessibility-worker` | `src/aem-assets-assetsview-1/actions/` | no (invoked by the action above; 10-minute timeout) | none (invoked internally) | PDF Accessibility Checker | `AEM_ASSETS_HOST` (optional), `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET` |
+| `aem-cors-proxy` | `src/aem-cf-console-admin-1/actions/` | yes (raw) | none (origin allow-list instead) | WKND demo apps | `AEM_PUBLISH_HOST`, `PROXY_ALLOWED_ORIGINS` |
 
 **`aem-cors-proxy`** forwards only read-only AEM Publish persisted queries
 (`/graphql/execute.json/…`) and experience fragment `.model.json` requests
@@ -217,11 +219,15 @@ CORS is allowed for HTTPS `*.github.io`, loopback previews and `PROXY_ALLOWED_OR
 
 ## Hosted web apps
 
-The application's CDN (`landing/` plus the built apps in `dist/application/web-prod/`)
-serves the pages the WKND Headless extension opens. `npm run build:wknd`
-([scripts/build-wknd.cjs](./scripts/build-wknd.cjs)) builds them together.
+The WKND demo apps live inside the extension that opens them, in
+[`src/aem-cf-console-admin-1/apps/`](./src/aem-cf-console-admin-1/apps/). The
+application's CDN (the landing page plus the built apps in
+`dist/application/web-prod/`) serves the pages the WKND Headless extension opens.
+`npm run build:wknd`
+([build-wknd.cjs](./src/aem-cf-console-admin-1/apps/scripts/build-wknd.cjs))
+builds them together.
 
-| App | Folder | Path |
+| App | Folder (under `src/aem-cf-console-admin-1/apps/`) | Path |
 | --- | --- | --- |
 | Landing page (configures the AEM connection, links to each app) | `landing/` | `/index.html` |
 | React demo | `react-app/` | `/react-app` |
@@ -231,12 +237,14 @@ serves the pages the WKND Headless extension opens. `npm run build:wknd`
 All three read one browser-session connection (AEM host, token, GraphQL namespace,
 proxy) saved on the landing page, from `react-app/src/sessionConfig.js` (re-exported
 by Next.js and copied into pure-headless by
-[scripts/copy-session-config.cjs](./scripts/copy-session-config.cjs)). On an
+[copy-session-config.cjs](./src/aem-cf-console-admin-1/apps/scripts/copy-session-config.cjs)). On an
 `*.adobeio-static.net` deployment the proxy URL is the current origin plus
 `/api/v1/web/aem/aem-cors-proxy`; localhost and other previews use the hosted
 demo proxy. Images load directly from AEM Publish. See each app's own README
-for details: [react-app](./react-app/README.md), [next-js](./next-js/README.md),
-[pure-headless](./pure-headless/README.md). Install each with `npm ci`.
+for details: [react-app](./src/aem-cf-console-admin-1/apps/react-app/README.md),
+[next-js](./src/aem-cf-console-admin-1/apps/next-js/README.md),
+[pure-headless](./src/aem-cf-console-admin-1/apps/pure-headless/README.md).
+Install each with `npm ci` inside its folder.
 
 ## Configuration
 
@@ -262,8 +270,9 @@ PDF_SERVICES_CLIENT_SECRET=
 # AEM_ASSETS_HOST=   optional pin
 ```
 
-[app.config.yaml](./app.config.yaml) maps these to action inputs and includes both
-extension configs. Action dependencies live in the root `package.json`.
+[app.config.yaml](./app.config.yaml) includes both extension configs and defines the
+landing-page application. Each extension's `ext.config.yaml` maps these names to its
+action inputs. Action dependencies live in the root `package.json`.
 
 ## Develop, test and deploy
 
@@ -311,16 +320,19 @@ never does this for you, and a changed URL needs the registration edited too.
 ## Repository layout
 
 ```text
-app.config.yaml                  Application, both extension includes and the action manifest
-actions/                         Runtime actions (+ shared utils.js)
-  check-pdf-accessibility/       Web action, AEM and taxonomy helpers, report summary
-  check-pdf-accessibility-worker/ Background worker
-  aem-cors-proxy/
+app.config.yaml                  Includes both extensions; defines the landing-page application
 src/aem-cf-console-admin-1/      WKND Headless extension
+  ext.config.yaml                Extension config and its action manifest
+  actions/aem-cors-proxy/        Read-only CORS proxy for the demo apps
+  web-src/                       Extension page (wkndheadless-extension.html)
+  apps/                          Everything the extension opens
+    landing/                     Landing page served at /index.html
+    react-app/  next-js/  pure-headless/   WKND demo apps
+    scripts/                     build-wknd.cjs, copy-session-config.cjs
 src/aem-assets-assetsview-1/     PDF Accessibility Checker extension
-landing/                         Landing page served at /index.html
-react-app/  next-js/  pure-headless/   WKND demo apps
-scripts/                         build-wknd.cjs, copy-session-config.cjs
+  ext.config.yaml                Extension config and its action manifest
+  actions/                       check-pdf-accessibility, check-pdf-accessibility-worker, utils.js
+  web-src/                       Extension page (pdf-accessibility-extension.html)
 test/                            Jest unit tests
 web-src/                         Legacy standalone assets browser (not served by the application CDN; its optional list-aem-assets action was removed)
 .github/workflows/               deploy_prod.yml, deploy_stage.yml, pr_test.yml

@@ -1,4 +1,4 @@
-const { main } = require('../actions/aem-cors-proxy');
+const { main } = require('../src/aem-cf-console-admin-1/actions/aem-cors-proxy');
 
 const originalFetch = global.fetch;
 const origin = 'http://127.0.0.1:4173';

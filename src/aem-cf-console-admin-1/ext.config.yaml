@@ -2,4 +2,21 @@ operations:
   view:
     - type: web
       impl: wkndheadless-extension.html
+actions: actions
 web: web-src
+runtimeManifest:
+  packages:
+    aem:
+      license: Apache-2.0
+      actions:
+        aem-cors-proxy:
+          function: actions/aem-cors-proxy/index.js
+          web: raw
+          runtime: nodejs:22
+          inputs:
+            AEM_HOST: $AEM_PUBLISH_HOST
+            ALLOWED_ORIGINS: $PROXY_ALLOWED_ORIGINS
+          annotations:
+            require-adobe-auth: false
+            web-custom-options: true
+            final: true

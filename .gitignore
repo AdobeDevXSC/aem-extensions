@@ -9,7 +9,7 @@ dist
 .manifest-dist.yml
 
 # Copied from react-app/src/sessionConfig.js at build time
-pure-headless/public/session-config.js
+**/pure-headless/public/session-config.js
 
 # Config
 config.json
