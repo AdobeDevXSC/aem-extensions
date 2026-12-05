@@ -64,5 +64,14 @@ if (extensionBuild.status !== 0) {
   throw new Error(`Extension build failed (${extensionBuild.signal || extensionBuild.status}).`);
 }
 cpSync(path.join(projectDirectory, "dist/aem-cf-console-admin-1/web-prod"), outputDirectory, { recursive: true });
+const assetsExtensionBuild = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "build:assets-extension"], {
+  cwd: projectDirectory,
+  stdio: "inherit",
+});
+if (assetsExtensionBuild.error) throw assetsExtensionBuild.error;
+if (assetsExtensionBuild.status !== 0) {
+  throw new Error(`Assets extension build failed (${assetsExtensionBuild.signal || assetsExtensionBuild.status}).`);
+}
+cpSync(path.join(projectDirectory, "dist/aem-assets-assetsview-1/web-prod"), outputDirectory, { recursive: true });
 copyFileSync(path.join(projectDirectory, "landing/index.html"), path.join(outputDirectory, "index.html"));
 copyFileSync(path.join(appDirectory, "src/sessionConfig.js"), path.join(outputDirectory, "session-config.js"));

@@ -143,6 +143,179 @@ still requires its separate stage secrets.
 
 ## Config
 
+### AEM Assets View PDF accessibility extension
+
+The separate `aem/assets/assetsview/1` extension adds **Check PDF accessibility**
+to the selection action bar for one or more `.pdf` assets in Assets, Collections,
+Recent, or Search, and a **PDF accessibility** panel to the Details View side rail.
+It does not appear in the action bar for folders, other file types, mixed
+selections, or Trash; the panel says it is for PDFs only on other assets.
+The existing Content Fragments extension is unchanged.
+
+Checks are manual: nothing runs automatically on upload. The extension only sends
+the author host, asset path and the signed-in user's token to the Runtime action
+(through the Assets View SDK); the action does all the work. Clicking **Check
+accessibility** (in the dialog or the panel) starts a **background** check, because
+checking and auto-tagging can take longer than a web request can wait (about 60
+seconds). The extension polls the status every **15 seconds**, and a **Check
+status** button refreshes it immediately. Closing the dialog or panel does not stop
+the check; reopen the panel later to see where it is.
+Completed checks show a **Last checked** timestamp bubble in local time, with
+**Check again** below the status above the report.
+When present, the **Auto-tagged** timestamp appears in its own bubble.
+Unchecked PDFs show **Not checked yet**, with **Check accessibility** below.
+When multiple PDFs are selected, the dialog lists each asset's filename, status,
+report and download separately. **Check all** submits one start request at a time,
+skips PDFs already running, and shows individual errors without stopping the rest.
+Workers run in the background independently; sequential submission does not limit
+the number of active workers. Closing the dialog stops submissions that have not
+yet been sent, but does not stop checks already started. Reopen the selection to
+read saved results. Reports start collapsed for multiple PDFs.
+
+Two Runtime actions are involved:
+
+| Action | Role |
+| --- | --- |
+| `aem/check-pdf-accessibility` (web) | Validates the request, creates the issues tag and missing parents, records progress in metadata, starts the worker without waiting for it (`run`), reports saved status (`status`), and clears saved check data for debugging (`clear`) |
+| `aem/check-pdf-accessibility-worker` (not a web action, 10-minute timeout) | Sends the original PDF to **Adobe PDF Services Accessibility Checker**, auto-tags on failure, saves the new version, and records progress on the asset |
+
+The web action needs the `provide-api-key` annotation so it can start the worker.
+The worker receives the user's token as an invocation parameter, so it appears in
+that activation's record: restrict who can read activations in the workspace.
+
+**Progress and results** are stored in the asset's metadata, not progress or
+completion tags. Only **Accessibility Issues Found** is used under
+`workflow:dam/accessibility-check`; the web action creates it if missing
+(and its parents) before starting work, which needs permission to create
+tags under `/content/cq:tags/workflow`:
+
+| Tag | Meaning |
+| --- | --- |
+| `.../accessibility-issues-found` | The tagged PDF still failed the accessibility re-check |
+
+The issues tag is cleared when a new check starts, after a check with no failures
+(including results needing manual review), or if a run errors. Its other tags are
+untouched. Retired `check-in-progress` and `check-completed` references are removed
+from assets when their state is written; those taxonomy tags are no longer created
+or assigned and can be deleted manually in AEM after both actions are redeployed.
+A run that stops
+reporting for 15 minutes is shown as an error, so the panel never waits forever.
+
+Details are recorded in `jcr:content/metadata`:
+
+| Property | Meaning |
+| --- | --- |
+| `pdfAccessibilityStatus` | `checking` (includes auto-tagging, saving and re-checking), `passed`, `failed`, `needs-manual-check`, or `error`; legacy `auto-tagging` and `auto-tagged` results remain readable |
+| `pdfAccessibilityFailed`, `pdfAccessibilityNeedsManualCheck`, `pdfAccessibilityPassed` | Rule counts from the last check, including the tagged PDF's re-check when auto-tagged |
+| `pdfAccessibilityStartedAt`, `pdfAccessibilityCheckedAt`, `pdfAccessibilityAutoTaggedAt` | ISO timestamps |
+| `pdfAccessibilityError` | Why the last run failed |
+| `pdfAccessibilityReport` | The Adobe report as JSON (up to 512 KB), so the panel can show it after a background run |
+
+The properties are unprefixed because a custom namespace would need to be
+registered in AEM first.
+
+**If the check fails**, the same run auto-tags the PDF with **Adobe PDF Services
+Auto-Tag** and saves it to AEM as a **new version** (`createVersion`); earlier
+versions remain in the version history. The new version is labeled
+`PDF accessibility auto-tag (Adobe PDF Services) <UTC timestamp>` so it is easy to
+identify. Saving the new version and **re-checking**
+the tagged PDF run in parallel on the server. The re-check uses the tagged asset
+returned by Acrobat directly, without downloading it from AEM or uploading it to
+Acrobat again. The worker waits for both operations before recording the final
+report and outcome; a failure in either operation records an error. The entire
+flow continues if the UI is closed after submission and has a 10-minute limit.
+The PDF is auto-tagged at most once per run, even if the re-check still fails.
+PDFs that only need manual review, or pass, are never modified. Auto-tagging adds
+document structure but does not write alternative text, language, or title, so a
+re-check may still fail.
+
+The action verifies both `application/pdf` and a PDF file header before uploading
+and before saving a tagged file. Files larger than 100 MiB are rejected. Adobe
+processing and API usage/quota apply to both checking and auto-tagging; PDFs and
+reports are subject to Adobe PDF Services' data-retention policy.
+
+**Prerequisites:** [Assets View UI extensibility](https://developer.adobe.com/uix/docs/services/aem-assets-view/api/commons/)
+requires **Assets Ultimate** and enablement by Adobe Customer Support. Add the
+AEM Assets View extension service to the App Builder workspace and obtain
+[PDF Services API credentials](https://developer.adobe.com/document-services/docs/overview/pdf-services-api/).
+
+Set these deployment environment variables (in the local ignored `.env`, or
+the GitHub `PROD` environment):
+
+| Variable | GitHub configuration | Purpose |
+| --- | --- | --- |
+| `AEM_ASSETS_HOST` | Variable | Exact author origin, e.g. `https://author-p123-e456.adobeaemcloud.com` |
+| `PDF_SERVICES_CLIENT_ID` | Secret | PDF Services client ID |
+| `PDF_SERVICES_CLIENT_SECRET` | Secret | PDF Services client secret |
+
+These are server-side Runtime inputs, not browser settings (`AEM_ASSETS_HOST` is
+used by both actions; the PDF Services credentials only by the worker). Without
+credentials or a valid author origin the check records a configuration error on
+the asset and the panel shows it; existing apps continue to work. All AEM reads and
+writes (original PDF, new version, metadata, tags) use the signed-in user's token and
+permissions, so the user needs write access to the asset; no service credentials
+are used. If a very large tagged PDF cannot finish within the worker's timeout, the
+run is shown as an error. No token or secret is placed in a URL.
+
+```shell
+npm ci
+npm test -- --runInBand test/pdf-accessibility-action.test.js test/pdf-accessibility-worker.test.js test/assets-pdf-extension.test.js
+npm run build:assets-extension
+aio app deploy --extension application --no-publish --no-log-forwarding-update
+```
+
+The combined application build includes both extensions. **Deploy the Runtime
+actions too**: `npm run deploy:wknd` is web-only and cannot install or update the
+checker actions. Deployment does not register or publish extensions for you.
+In AEM Extension Manager, register the Assets View extension using:
+
+```text
+https://<your-app-builder-static-host>/pdf-accessibility-extension.html
+```
+
+Use the same application CDN origin for the extension and Runtime action so
+`/api/v1/web/aem/check-pdf-accessibility` resolves correctly. Localhost previews
+call the checker on `https://102588-424goldmagpie.adobeio-static.net`, matching
+the other apps' hosted preview backend; the static dev server cannot run this
+POST endpoint. Deploy only the checker actions with:
+
+```shell
+aio app deploy --action aem/check-pdf-accessibility --action aem/check-pdf-accessibility-worker --no-web-assets --no-publish --no-log-forwarding-update
+aio app run --extension aem/assets/assetsview/1 --no-actions
+```
+
+Trust the local HTTPS development certificate, then open Assets View with
+`devMode=true` and
+`ext.aem%2Fassets%2Fassetsview%2F1=https%3A%2F%2Flocalhost%3A9080%2Fpdf-accessibility-extension.html`
+in the query string before `#`. Disable the registered extension for the test
+environment to avoid loading it twice. Opening the extension page alone does
+not provide an AEM session. See [Adobe's local testing documentation](https://developer.adobe.com/uix/docs/services/aem-assets-view/debug/).
+
+**Debug reset:** in local previews or hosted builds, open **About this check**
+to reveal **Clear check** for each selected PDF. It deletes every `pdfAccessibility*`
+metadata property and the accessibility status tag references, including retired
+progress/completion tags, then returns the UI to **Not checked yet**. Other metadata,
+tags, the PDF binary and version history are unchanged. Reset is blocked while a
+check is running, both in the UI and by the web action. Property deletion is verified
+by reading the metadata back; failures are shown, not reported as a successful reset.
+The controls are tucked inside the collapsed information section, not protected by an
+authorization boundary. The `clear` API requires the same authenticated user and AEM
+write permissions as checking. Deploy the updated web action before using this feature.
+
+**Verification:** select a PDF and run the check with an authorized account;
+confirm the report and download work. Select multiple PDFs and confirm each has
+its own status and report; **Check all** should skip checks already in progress
+and surface per-asset errors. Select a JPEG, a folder,
+or a mixed selection and confirm the action is absent. A renamed non-PDF must
+be rejected by the server. Check an inaccessible or password-protected PDF and
+confirm an error is shown instead of a pass. These host/service checks require
+an enabled AEM tenant and real PDF Services credentials.
+
+Automated checks cover only machine-verifiable PDF/UA and WCAG requirements.
+**A completed job is not an accessibility pass or compliance certification.**
+Manually review reading order, meaningful alternative text, and all report items
+requiring human checks. See [Adobe's checker documentation](https://developer.adobe.com/document-services/docs/overview/pdf-services-api/howtos/pdf-accessibility-checker-api).
+
 ### WKND Headless CF Console header extension
 
 Use this **Extension URL** in AEM Extension Manager's Bring Your Own extension form:

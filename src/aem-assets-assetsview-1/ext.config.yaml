@@ -1,0 +1,5 @@
+operations:
+  view:
+    - type: web
+      impl: pdf-accessibility-extension.html
+web: web-src

@@ -93,6 +93,9 @@ jobs:
           SERVICE_API_KEY: ${{ secrets.SERVICE_API_KEY }}
           AEM_PUBLISH_HOST: ${{ vars.AEM_PUBLISH_HOST }}
           PROXY_ALLOWED_ORIGINS: ${{ vars.PROXY_ALLOWED_ORIGINS }}
+          AEM_ASSETS_HOST: ${{ vars.AEM_ASSETS_HOST }}
+          PDF_SERVICES_CLIENT_ID: ${{ secrets.PDF_SERVICES_CLIENT_ID }}
+          PDF_SERVICES_CLIENT_SECRET: ${{ secrets.PDF_SERVICES_CLIENT_SECRET }}
           CI: 'true'
           NEXT_TELEMETRY_DISABLED: '1'
         run: aio app deploy --extension application --no-publish --no-log-forwarding-update
