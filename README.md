@@ -89,6 +89,9 @@ and both extensions with their actions. Deployments are serialized per environme
 credentials directly (no `.env`), and don't publish to Exchange or change log
 forwarding.
 
+There is no pull-request test workflow. Tests run in the deployment workflow on
+pushes to `main` and `stage`.
+
 The CDN is shared: each web deployment replaces its contents. `npm run deploy`
 deploys actions without web assets, then deploys the combined application bundle
 once via `npm run deploy:wknd`. Do not deploy individual extensions' web assets or
