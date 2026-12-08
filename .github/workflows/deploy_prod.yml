@@ -51,9 +51,13 @@ jobs:
             'AIO_RUNTIME_AUTH', 'AIO_RUNTIME_NAMESPACE', 'AIO_RUNTIME_APIHOST',
             'CLIENTID', 'CLIENTSECRET', 'TECHNICALACCID', 'TECHNICALACCEMAIL', 'IMSORGID', 'SCOPES',
           ];
+          const shared = ['CLIENTID', 'CLIENTSECRET', 'TECHNICALACCID', 'TECHNICALACCEMAIL', 'IMSORGID', 'SCOPES'];
           const missing = required.filter((name) => !process.env[name]?.trim());
           for (const name of missing) {
-            console.error(`::error::Missing ${name} in the ${process.env.DEPLOY_ENVIRONMENT} environment.`);
+            const where = shared.includes(name)
+              ? 'the repository variables or secrets'
+              : `the ${process.env.DEPLOY_ENVIRONMENT} environment`;
+            console.error(`::error::Missing ${name} in ${where}.`);
           }
           if (missing.length) process.exit(1);
           NODE
@@ -102,7 +106,7 @@ jobs:
           AEM_PUBLISH_HOST: ${{ vars.AEM_PUBLISH_HOST }}
           PROXY_ALLOWED_ORIGINS: ${{ vars.PROXY_ALLOWED_ORIGINS }}
           AEM_ASSETS_HOST: ${{ vars.AEM_ASSETS_HOST }}
-          PDF_SERVICES_CLIENT_ID: ${{ secrets.PDF_SERVICES_CLIENT_ID }}
+          PDF_SERVICES_CLIENT_ID: ${{ vars.PDF_SERVICES_CLIENT_ID }}
           PDF_SERVICES_CLIENT_SECRET: ${{ secrets.PDF_SERVICES_CLIENT_SECRET }}
           CI: 'true'
           NEXT_TELEMETRY_DISABLED: '1'
