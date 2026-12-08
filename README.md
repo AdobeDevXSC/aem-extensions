@@ -1,4 +1,4 @@
-# 424GoldMagpie
+# AEM Extensions
 
 An Adobe App Builder project that hosts two **AEM extensions** and the Runtime
 actions and web apps behind them.
@@ -33,13 +33,16 @@ actions and its config. Start with the README of the extension you care about.
 
 ### Shared
 
-Both share the App Builder workspace, the Runtime package `aem`, and the CDN origin
-`https://102588-424goldmagpie.adobeio-static.net`.
+Within each deployment, both share the App Builder workspace, the Runtime package
+`aem`, and the CDN origin `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net`.
+Replace `<AIO_RUNTIME_NAMESPACE>` with the namespace configured for the target
+workspace; the package name does not determine the deployment URL.
 
 ## Configuration
 
 Local values go in the git-ignored `.env` (`aio app use` generates the Runtime
-part). In CI the same names come from the GitHub `PROD` environment.
+part). In CI the same names come from the GitHub `PROD` or `STAGE` environment,
+each configured with its own Adobe workspace credentials and Runtime namespace.
 
 | Name | GitHub | Needed for |
 | --- | --- | --- |
@@ -78,12 +81,16 @@ extension's README.
 | Undeploy | `aio app undeploy` |
 
 **CI.** [deploy_prod.yml](./.github/workflows/deploy_prod.yml) runs on every push
-to `main` and on **Run workflow**, in the `PROD` environment. It validates the
+to `main` (`PROD`) and `stage` (`STAGE`). **Run workflow** uses the selected branch;
+deployment is restricted to these two branches. It validates the
 settings above, installs the root and app dependencies (npm cache, in parallel)
-with the `aio` CLI, runs the tests, then runs `aio app deploy` for the application
-and both extensions with their actions. Deployments are serialized, use Runtime
+with the `aio` CLI, runs the tests, then runs `npm run deploy` for the application
+and both extensions with their actions. Deployments are serialized per environment, use Runtime
 credentials directly (no `.env`), and don't publish to Exchange or change log
 forwarding.
+
+There is no pull-request test workflow. Tests run in the deployment workflow on
+pushes to `main` and `stage`.
 
 The CDN is shared: each web deployment replaces its contents. `npm run deploy`
 deploys actions without web assets, then deploys the combined application bundle
@@ -91,6 +98,12 @@ once via `npm run deploy:wknd`. Do not deploy individual extensions' web assets 
 use bare `aio app deploy`: those uploads remove the other extension and demo apps.
 CI checks that both extension pages and all demo app entry pages are available
 after deployment.
+
+The `stage` branch uses `AIO_RUNTIME_NAMESPACE` from the GitHub `STAGE`
+environment; `main` uses the value from `PROD`. Do not infer either namespace
+from the branch or package name. Register each environment's extension pages
+separately in AEM using its deployed CDN origin. WKND menu links stay on the
+deployed CDN, so staging opens staging apps and production opens production apps.
 
 **Redeploying a published app.** A published app in the Production workspace can't
 be deployed until an enterprise organization administrator revokes it in the Adobe
@@ -105,5 +118,5 @@ its registration too.
 
 | Extension | URL | Service |
 | --- | --- | --- |
-| WKND Headless | `https://102588-424goldmagpie.adobeio-static.net/wkndheadless-extension.html` | AEM CF Console |
-| PDF Accessibility Checker | `https://102588-424goldmagpie.adobeio-static.net/pdf-accessibility-extension.html` | AEM Assets View |
+| WKND Headless | `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/wkndheadless-extension.html` | AEM CF Console |
+| PDF Accessibility Checker | `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/pdf-accessibility-extension.html` | AEM Assets View |

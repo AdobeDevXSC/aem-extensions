@@ -91,9 +91,11 @@ to the asset. No AEM service credentials are used and no token or secret goes in
 
 ## Register and preview
 
-Register with `https://102588-424goldmagpie.adobeio-static.net/pdf-accessibility-extension.html`
+Register with `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/pdf-accessibility-extension.html`
 and the **AEM Assets View** service only. The panel is part of Assets View. Assets View
 extensibility must be enabled for your tenant by Adobe Customer Support.
+Replace `<AIO_RUNTIME_NAMESPACE>` with the target workspace's configured namespace
+(`STAGE` or `PROD` in CI), and register each environment's URL separately.
 
 To preview locally, deploy the actions first (the static dev server can't run the POST
 endpoint, so localhost previews call the actions on the hosted CDN), then serve the page:
@@ -102,6 +104,10 @@ endpoint, so localhost previews call the actions on the hosted CDN), then serve 
 aio app deploy --action aem/check-pdf-accessibility --action aem/check-pdf-accessibility-worker --no-web-assets --no-publish --no-log-forwarding-update
 aio app run --extension aem/assets/assetsview/1 --no-actions
 ```
+
+Local previews use the fixed hosted demo fallback in
+[checker.js](./web-src/src/checker.js), not the deployment namespace. Update that
+fallback if previews should call the actions in a different workspace.
 
 Trust the local certificate and open Assets View with `devMode=true` and
 `ext.aem%2Fassets%2Fassetsview%2F1=https%3A%2F%2Flocalhost%3A9080%2Fpdf-accessibility-extension.html`

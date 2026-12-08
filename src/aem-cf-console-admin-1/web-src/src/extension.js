@@ -14,7 +14,11 @@ async function registerExtension() {
       });
     }
 
-    const appUrl = new URL('https://102588-424goldmagpie.adobeio-static.net/');
+    const location = window.location;
+    const appOrigin = location.protocol === 'https:' && /^[a-z0-9-]+\.adobeio-static\.net$/i.test(location.hostname)
+      ? location.origin
+      : 'https://102588-424goldmagpie.adobeio-static.net';
+    const appUrl = new URL('/', appOrigin);
     appUrl.searchParams.set('aemHost', aemHost);
     appUrl.searchParams.set('imsToken', imsToken);
     let destination = appUrl.href;

@@ -13,7 +13,7 @@ A corresponding [tutorial](https://experienceleague.adobe.com/docs/experience-ma
 ## How to use
 
 1. On the target AEM environment install the `aem-guides-wknd-shared.ui.content-x.x.x.zip` from the [latest release of the WKND Shared Content](https://github.com/adobe/aem-guides-wknd-shared/releases/latest) using [Package Manager](http://localhost:4502/crx/packmgr/index.jsp).
-1. Open the [demo landing page](https://102588-424goldmagpie.adobeio-static.net/index.html) on the hosted site. Its source is [landing/index.html](../landing/index.html).
+1. Open the demo landing page at `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/index.html`, replacing `<AIO_RUNTIME_NAMESPACE>` with the target workspace's configured namespace (`STAGE` or `PROD` in CI). Its source is [landing/index.html](../landing/index.html).
 1. Enter your AEM Author URL and temporary access token, then select **Save settings**. The GraphQL namespace (`wknd-shared`) is read-only.
 1. Open the React app card in the same tab.
 
@@ -54,8 +54,9 @@ For a local preview, serve `../dist/application/web-prod` after running `npm run
 
 Both React and Next.js send GraphQL requests through
 `/api/v1/web/aem/aem-cors-proxy` on their current App Builder origin.
-Localhost and external previews continue using the hosted demo proxy at
-`https://102588-424goldmagpie.adobeio-static.net/api/v1/web/aem/aem-cors-proxy`.
+Localhost and external previews continue using the fixed hosted demo proxy in
+[sessionConfig.js](./src/sessionConfig.js), not the deployment namespace.
+Update that fallback if previews should target a different workspace.
 The selected AEM host is passed as `aemHost`; the temporary token is sent only in
 the `Authorization: Bearer` header. Requests omit cookies. Existing settings
 without a proxy field automatically adopt this proxy. Images remain direct
@@ -91,7 +92,8 @@ App Builder configuration own the combined site; this package's
 The normal `npm run build`
 still builds React only. No original repository files are required.
 
-Open `https://<namespace>.adobeio-static.net/`, save your AEM Author URL and
+Open `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/` using the target
+workspace's configured namespace, save your AEM Author URL and
 temporary access token, then open the React card in the same tab. Settings saved
 on GitHub Pages are not shared with this origin. Both apps share the proxy's
 origin in this deployment. The app already uses hash-based routes, so detail

@@ -8,7 +8,7 @@ This application is loosely based on the [Adobe Next.js Template](https://github
 
 ## How to use
 
-Open the [App Builder demo landing page](https://102588-424goldmagpie.adobeio-static.net/), enter your AEM Author URL and temporary access token, and select **Save settings**. The proxy URL and GraphQL namespace (`wknd-shared`) are read-only. Open either app card in the same tab.
+Open the App Builder demo landing page at `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/`, replacing `<AIO_RUNTIME_NAMESPACE>` with the target workspace's configured namespace (`STAGE` or `PROD` in CI). Enter your AEM Author URL and temporary access token, and select **Save settings**. The proxy URL and GraphQL namespace (`wknd-shared`) are read-only. Open either app card in the same tab.
 
 The app fetches content in the browser using only the saved session settings. No AEM environment files or repository variables are required. Without saved settings, it displays a configuration error instead of making AEM requests.
 
