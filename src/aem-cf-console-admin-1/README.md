@@ -12,8 +12,10 @@ demo apps it opens.
 Both read `aemHost`, `auth.imsToken` and (for editing) `auth.imsOrg` from the host's
 shared context on every click, URL-encode them, and show an error toast if one is
 missing. On an HTTPS `*.adobeio-static.net` deployment the target uses the current
-origin, keeping `STAGE` and `PROD` separate. Local and other previews use
-`https://102588-424goldmagpie.adobeio-static.net/`.
+origin, keeping `STAGE` and `PROD` separate. Local and other previews use the
+fixed hosted demo fallback in [extension.js](./web-src/src/extension.js), not the
+deployment namespace. Update that fallback if previews should target a different
+workspace.
 In-context editing also needs a site set up for Universal Editor and the
 right AEM permissions.
 
@@ -65,14 +67,14 @@ proxy. Images load directly from AEM Publish. Each app has its own README
 
 ## Register and preview
 
-Register with `https://102588-424goldmagpie.adobeio-static.net/wkndheadless-extension.html`
+Register with `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net/wkndheadless-extension.html`
 and the **AEM CF Console** service. `/index.html` is the landing page, not the
 extension.
 
-For staging, register
-`https://102588-424goldmagpie-stage.adobeio-static.net/wkndheadless-extension.html`
-with the same service. Pushes to `stage` deploy using the GitHub `STAGE` environment;
-pushes to `main` use `PROD`.
+Replace `<AIO_RUNTIME_NAMESPACE>` with the target workspace's configured namespace.
+Pushes to `stage` deploy using the GitHub `STAGE` environment; pushes to `main`
+use `PROD`. Register each environment's URL separately with the same service;
+neither namespace is inferred from the branch or package name.
 
 Deploy with `npm run deploy` (actions and web assets) or `npm run deploy:wknd`
 (web assets only). Both extension pages and the demo apps must be uploaded as one
