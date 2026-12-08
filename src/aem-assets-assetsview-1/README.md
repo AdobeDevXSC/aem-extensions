@@ -73,7 +73,7 @@ write access as a check.
 
 | Name | Where | Needed |
 | --- | --- | --- |
-| `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET` | `.env`; GitHub secrets | Yes, worker only |
+| `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET` | `.env`; GitHub repository variable and secret | Yes, worker only |
 | `AEM_ASSETS_HOST` | `.env`; GitHub variable | Optional: pins the checker to one author origin |
 
 These are server-side Runtime inputs set in `ext.config.yaml`, not browser settings.

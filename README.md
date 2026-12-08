@@ -41,14 +41,18 @@ workspace; the package name does not determine the deployment URL.
 ## Configuration
 
 Local values go in the git-ignored `.env` (`aio app use` generates the Runtime
-part). In CI the same names come from the GitHub `PROD` or `STAGE` environment,
-each configured with its own Adobe workspace credentials and Runtime namespace.
+part). In CI the same names come from GitHub. `CLIENTID`, `IMSORGID`, `SCOPES`,
+`TECHNICALACCEMAIL`, `TECHNICALACCID` and the `CLIENTSECRET` secret are repository-level,
+shared by all environments; the remaining values are set per `PROD` or `STAGE` environment
+with its own Runtime namespace and credentials.
 
 | Name | GitHub | Needed for |
 | --- | --- | --- |
 | `AIO_RUNTIME_AUTH`, `AIO_RUNTIME_NAMESPACE`, `AIO_RUNTIME_APIHOST` | secret, variables | Deploying |
-| `CLIENTID`, `CLIENTSECRET`, `TECHNICALACCID`, `TECHNICALACCEMAIL`, `IMSORGID`, `SCOPES` | secret, variables | Deploying from CI |
-| `PDF_SERVICES_CLIENT_ID`, `PDF_SERVICES_CLIENT_SECRET` | secrets | PDF Accessibility Checker worker |
+| `CLIENTID`, `TECHNICALACCID`, `TECHNICALACCEMAIL`, `IMSORGID`, `SCOPES` | repository variables (all environments) | Deploying from CI |
+| `CLIENTSECRET` | repository secret (all environments) | Deploying from CI |
+| `PDF_SERVICES_CLIENT_ID` | repository variable (all environments) | PDF Accessibility Checker worker |
+| `PDF_SERVICES_CLIENT_SECRET` | repository secret (all environments) | PDF Accessibility Checker worker |
 | `AEM_ASSETS_HOST` | variable, optional | Pins the checker to one author origin |
 | `AEM_PUBLISH_HOST` | variable, optional | Default host of `aem-cors-proxy` |
 | `PROXY_ALLOWED_ORIGINS` | variable, optional | Extra CORS origins for `aem-cors-proxy` |
