@@ -12,10 +12,9 @@ demo apps it opens.
 Both read `aemHost`, `auth.imsToken` and (for editing) `auth.imsOrg` from the host's
 shared context on every click, URL-encode them, and show an error toast if one is
 missing. On an HTTPS `*.adobeio-static.net` deployment the target uses the current
-origin, keeping `STAGE` and `PROD` separate. Local and other previews use the
-fixed hosted demo fallback in [extension.js](./web-src/src/extension.js), not the
-deployment namespace. Update that fallback if previews should target a different
-workspace.
+origin, keeping `STAGE` and `PROD` separate. Local and other previews use
+`AIO_RUNTIME_NAMESPACE` from `.env` (or the CI environment), read when the extension
+is built in [extension.js](./web-src/src/extension.js).
 In-context editing also needs a site set up for Universal Editor and the
 right AEM permissions.
 
