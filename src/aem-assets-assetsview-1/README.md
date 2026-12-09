@@ -108,9 +108,9 @@ aio app deploy --action aem/check-pdf-accessibility --action aem/check-pdf-acces
 aio app run --extension aem/assets/assetsview/1 --no-actions
 ```
 
-Local previews use the fixed hosted demo fallback in
-[checker.js](./web-src/src/checker.js), not the deployment namespace. Update that
-fallback if previews should call the actions in a different workspace.
+Local previews call the actions at `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net`,
+using the namespace in `.env` (or the CI environment) when the page is built, so change
+`.env` to preview against a different workspace.
 
 Trust the local certificate and open Assets View with `devMode=true` and
 `ext.aem%2Fassets%2Fassetsview%2F1=https%3A%2F%2Flocalhost%3A9080%2Fpdf-accessibility-extension.html`

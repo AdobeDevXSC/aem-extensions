@@ -1,3 +1,4 @@
+process.env.AIO_RUNTIME_NAMESPACE = 'test-ns';
 jest.mock('@adobe/uix-guest', () => ({ register: jest.fn(), attach: jest.fn() }));
 const { register } = require('@adobe/uix-guest');
 const { registerExtension } = require('../src/aem-assets-assetsview-1/web-src/src/extension');
@@ -237,7 +238,7 @@ test('local development calls the hosted checker instead of POSTing to the stati
   global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'running' })));
   await requestCheck(connection, { operation: 'run', assetPath: '/content/dam/guide.pdf' });
   expect(global.fetch).toHaveBeenCalledWith(
-    'https://102588-424goldmagpie.adobeio-static.net/api/v1/web/aem/check-pdf-accessibility',
+    'https://test-ns.adobeio-static.net/api/v1/web/aem/check-pdf-accessibility',
     expect.objectContaining({ method: 'POST' }),
   );
 });

@@ -1,6 +1,13 @@
 /* eslint-env browser */
 const { register } = require('@adobe/uix-guest');
 
+// Parcel inlines these variables at build time from the environment or .env.
+function runtimeNamespace() {
+  const namespace = process.env.AIO_RUNTIME_NAMESPACE || process.env.AIO_runtime_namespace;
+  if (!namespace) throw new Error('Set AIO_RUNTIME_NAMESPACE in .env to preview locally.');
+  return namespace;
+}
+
 async function registerExtension() {
   function openWknd(inContextEditing) {
     const aemHost = guestConnection.sharedContext.get('aemHost');
@@ -17,7 +24,7 @@ async function registerExtension() {
     const location = window.location;
     const appOrigin = location.protocol === 'https:' && /^[a-z0-9-]+\.adobeio-static\.net$/i.test(location.hostname)
       ? location.origin
-      : 'https://102588-424goldmagpie.adobeio-static.net';
+      : `https://${runtimeNamespace()}.adobeio-static.net`;
     const appUrl = new URL('/', appOrigin);
     appUrl.searchParams.set('aemHost', aemHost);
     appUrl.searchParams.set('imsToken', imsToken);

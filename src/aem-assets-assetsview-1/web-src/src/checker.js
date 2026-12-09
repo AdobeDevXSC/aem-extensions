@@ -3,8 +3,14 @@ const { attach } = require('@adobe/uix-guest');
 const { extensionId, isPdfSelection } = require('./extension');
 
 const checkerPath = '/api/v1/web/aem/check-pdf-accessibility';
-const previewCheckerUrl = `https://102588-424goldmagpie.adobeio-static.net${checkerPath}`;
 const POLL_INTERVAL_MS = 15000;
+
+// Parcel inlines these variables at build time from the environment or .env.
+function previewCheckerUrl() {
+  const namespace = process.env.AIO_RUNTIME_NAMESPACE || process.env.AIO_runtime_namespace;
+  if (!namespace) throw new Error('Set AIO_RUNTIME_NAMESPACE in .env to preview locally.');
+  return `https://${namespace}.adobeio-static.net${checkerPath}`;
+}
 
 function isLocalPreview() {
   return typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -13,7 +19,7 @@ function isLocalPreview() {
 async function requestCheck(connection, body) {
   const { accessToken } = await connection.host.auth.getIMSInfo();
   if (!accessToken) throw new Error('The AEM session is unavailable. Sign in again.');
-  const response = await fetch(isLocalPreview() ? previewCheckerUrl : checkerPath, {
+  const response = await fetch(isLocalPreview() ? previewCheckerUrl() : checkerPath, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,

@@ -1,5 +1,6 @@
 /** @jest-environment node */
-import sessionConfig from "./sessionConfig";
+process.env.REACT_APP_AIO_RUNTIME_NAMESPACE = "test-ns";
+const sessionConfig = require("./sessionConfig");
 
 test("proxy requests forward the AEM host and Bearer token while omitting SDK cookies", async () => {
   const originalFetch = global.fetch;

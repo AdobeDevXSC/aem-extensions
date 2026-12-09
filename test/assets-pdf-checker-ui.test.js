@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
 /* eslint-env browser */
+process.env.AIO_RUNTIME_NAMESPACE = 'test-ns';
 jest.mock('@adobe/uix-guest', () => ({ attach: jest.fn() }));
 const fs = require('fs');
 const path = require('path');

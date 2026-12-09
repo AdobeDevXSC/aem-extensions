@@ -60,8 +60,8 @@ All three read one browser-session connection (AEM host, token, GraphQL namespac
 proxy) saved on the landing page, from `apps/react-app/src/sessionConfig.js`
 (re-exported by Next.js, copied into pure-headless by `apps/scripts/copy-session-config.cjs`).
 On an `*.adobeio-static.net` deployment the proxy is the current origin plus
-`/api/v1/web/aem/aem-cors-proxy`; localhost and other previews use the hosted demo
-proxy. Images load directly from AEM Publish. Each app has its own README
+`/api/v1/web/aem/aem-cors-proxy`; localhost and other previews use the proxy of `AIO_RUNTIME_NAMESPACE`
+(from `.env` or the CI environment, read at build time). Images load directly from AEM Publish. Each app has its own README
 ([react-app](./apps/react-app/README.md), [next-js](./apps/next-js/README.md),
 [pure-headless](./apps/pure-headless/README.md)); run `npm ci` inside each app first.
 
