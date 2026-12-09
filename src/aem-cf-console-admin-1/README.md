@@ -12,10 +12,9 @@ demo apps it opens.
 Both read `aemHost`, `auth.imsToken` and (for editing) `auth.imsOrg` from the host's
 shared context on every click, URL-encode them, and show an error toast if one is
 missing. On an HTTPS `*.adobeio-static.net` deployment the target uses the current
-origin, keeping `STAGE` and `PROD` separate. Local and other previews use the
-fixed hosted demo fallback in [extension.js](./web-src/src/extension.js), not the
-deployment namespace. Update that fallback if previews should target a different
-workspace.
+origin, keeping `STAGE` and `PROD` separate. Local and other previews use
+`AIO_RUNTIME_NAMESPACE` from `.env` (or the CI environment), read when the extension
+is built in [extension.js](./web-src/src/extension.js).
 In-context editing also needs a site set up for Universal Editor and the
 right AEM permissions.
 
@@ -60,8 +59,8 @@ All three read one browser-session connection (AEM host, token, GraphQL namespac
 proxy) saved on the landing page, from `apps/react-app/src/sessionConfig.js`
 (re-exported by Next.js, copied into pure-headless by `apps/scripts/copy-session-config.cjs`).
 On an `*.adobeio-static.net` deployment the proxy is the current origin plus
-`/api/v1/web/aem/aem-cors-proxy`; localhost and other previews use the hosted demo
-proxy. Images load directly from AEM Publish. Each app has its own README
+`/api/v1/web/aem/aem-cors-proxy`; localhost and other previews use the proxy of `AIO_RUNTIME_NAMESPACE`
+(from `.env` or the CI environment, read at build time). Images load directly from AEM Publish. Each app has its own README
 ([react-app](./apps/react-app/README.md), [next-js](./apps/next-js/README.md),
 [pure-headless](./apps/pure-headless/README.md)); run `npm ci` inside each app first.
 

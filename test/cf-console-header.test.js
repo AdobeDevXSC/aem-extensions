@@ -1,3 +1,4 @@
+process.env.AIO_RUNTIME_NAMESPACE = 'test-ns';
 jest.mock('@adobe/uix-guest', () => ({ register: jest.fn() }));
 
 const { register } = require('@adobe/uix-guest');
@@ -46,7 +47,7 @@ test('Preview encodes the current AEM host and token and opens an isolated new t
   items[0].subItems[0].onClick();
   const [destination, target, features] = global.window.open.mock.calls[0];
   const url = new URL(destination);
-  expect(url.origin + url.pathname).toBe('https://102588-424goldmagpie.adobeio-static.net/');
+  expect(url.origin + url.pathname).toBe('https://test-ns.adobeio-static.net/');
   expect(url.searchParams.get('aemHost')).toBe(context.aemHost);
   expect(url.searchParams.get('imsToken')).toBe(context.auth.imsToken);
   expect(target).toBe('_blank');
@@ -62,7 +63,7 @@ test('In-Context Editing puts connection parameters on the embedded app URL and 
   expect(editorUrl.search).toBe('');
   expect(editorUrl.hash.startsWith(prefix)).toBe(true);
   const appUrl = new URL('https://' + editorUrl.hash.slice(prefix.length));
-  expect(appUrl.origin + appUrl.pathname).toBe('https://102588-424goldmagpie.adobeio-static.net/');
+  expect(appUrl.origin + appUrl.pathname).toBe('https://test-ns.adobeio-static.net/');
   expect(appUrl.searchParams.get('aemHost')).toBe(context.aemHost);
   expect(appUrl.searchParams.get('imsToken')).toBe(context.auth.imsToken);
 
@@ -71,15 +72,15 @@ test('In-Context Editing puts connection parameters on the embedded app URL and 
   onClick();
   expect(connection.sharedContext.get).toHaveBeenCalledWith('auth');
   expect(global.window.open).toHaveBeenLastCalledWith(
-    'https://experience.adobe.com/#/@222222222222222222222222%40AdobeOrg/aem/editor/canvas/102588-424goldmagpie.adobeio-static.net/?aemHost=https%3A%2F%2Fauthor-another.adobeaemcloud.com&imsToken=updated-demo-token',
+    'https://experience.adobe.com/#/@222222222222222222222222%40AdobeOrg/aem/editor/canvas/test-ns.adobeio-static.net/?aemHost=https%3A%2F%2Fauthor-another.adobeaemcloud.com&imsToken=updated-demo-token',
     '_blank',
     'noopener,noreferrer',
   );
 });
 
 test.each([
-  'https://102588-424goldmagpie-stage.adobeio-static.net',
-  'https://102588-424goldmagpie.adobeio-static.net',
+  'https://test-ns-stage.adobeio-static.net',
+  'https://test-ns.adobeio-static.net',
 ])('both menu options stay on their deployed CDN (%s)', (origin) => {
   global.window.location = new URL(`${origin}/wkndheadless-extension.html`);
   items[0].subItems[0].onClick();
@@ -98,12 +99,12 @@ test.each([
 
 test.each([
   'https://localhost:9080',
-  'https://102588-424goldmagpie-stage.adobeio-static.net.example.com',
-  'http://102588-424goldmagpie-stage.adobeio-static.net',
+  'https://test-ns-stage.adobeio-static.net.example.com',
+  'http://test-ns-stage.adobeio-static.net',
 ])('non-CDN previews keep the production demo target (%s)', (origin) => {
   global.window.location = new URL(origin);
   items[0].subItems[0].onClick();
-  expect(new URL(global.window.open.mock.calls[0][0]).origin).toBe('https://102588-424goldmagpie.adobeio-static.net');
+  expect(new URL(global.window.open.mock.calls[0][0]).origin).toBe('https://test-ns.adobeio-static.net');
 });
 
 test.each([undefined, '', '   ', 42])(

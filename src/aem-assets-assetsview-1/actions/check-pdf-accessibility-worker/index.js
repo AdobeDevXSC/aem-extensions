@@ -127,8 +127,10 @@ async function main(params) {
     }, finalStatus === 'failed' ? 'issues' : null);
     return { status: finalStatus };
   } catch (error) {
-    // SDK errors can contain credentials or signed URLs; do not log their payloads.
-    logger.error('PDF accessibility check failed.');
+    // SDK errors can contain credentials or signed URLs; log only their classification, never payloads.
+    const code = [error.name, error.code, error.statusCode || error.status, error.errorCode]
+      .filter((part) => typeof part === 'string' || typeof part === 'number').join(' ');
+    logger.error(`PDF accessibility check failed${code ? ` (${code})` : ''}.`);
     const message = failureMessage(error);
     try {
       if (host && pdfPath(assetPath) && token) {

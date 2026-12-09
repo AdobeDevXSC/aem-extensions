@@ -17,7 +17,6 @@ runtimeManifest:
             LOG_LEVEL: info
             AEM_ASSETS_HOST: $AEM_ASSETS_HOST
           annotations:
-            require-adobe-auth: true
             final: true
             provide-api-key: true
         check-pdf-accessibility-worker:

@@ -13,4 +13,5 @@ it.
 import '@testing-library/jest-dom';
 
 // The browser loads the connection settings shared with the other apps from public/session-config.js
+window.WKND_RUNTIME_NAMESPACE = window.WKND_RUNTIME_NAMESPACE || 'test-ns';
 window.WkndSessionConfig = require('../public/session-config.js');

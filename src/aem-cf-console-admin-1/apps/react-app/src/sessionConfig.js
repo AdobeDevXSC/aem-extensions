@@ -1,6 +1,16 @@
 (function () {
   const proxyPath = "/api/v1/web/aem/aem-cors-proxy";
-  const previewProxyURL = "https://102588-424goldmagpie.adobeio-static.net" + proxyPath;
+  // Set by window.WKND_RUNTIME_NAMESPACE (unbundled copies) or inlined by the app bundlers.
+  function runtimeNamespace() {
+    if (typeof window !== "undefined" && window.WKND_RUNTIME_NAMESPACE) return window.WKND_RUNTIME_NAMESPACE;
+    try {
+      return process.env.REACT_APP_AIO_RUNTIME_NAMESPACE || process.env.NEXT_PUBLIC_AIO_RUNTIME_NAMESPACE || "";
+    } catch (error) {
+      return "";
+    }
+  }
+  const namespace = runtimeNamespace();
+  const previewProxyURL = namespace ? "https://" + namespace + ".adobeio-static.net" + proxyPath : "";
 
   function proxyURLForOrigin(origin) {
     const url = new URL(origin);
