@@ -87,10 +87,7 @@ test('uses the current host authentication in headers for every checker request'
   await requestCheck(connection, { operation: 'run', job: {} });
   expect(global.fetch).toHaveBeenLastCalledWith('/api/v1/web/aem/check-pdf-accessibility', expect.objectContaining({
     method: 'POST',
-    headers: {
-      Authorization: 'Bearer refreshed-token',
-      'x-api-key': 'host-api-key', 'x-gw-ims-org-id': 'current-org', 'Content-Type': 'application/json',
-    },
+    headers: { Authorization: 'Bearer refreshed-token', 'Content-Type': 'application/json' },
   }));
 });
 

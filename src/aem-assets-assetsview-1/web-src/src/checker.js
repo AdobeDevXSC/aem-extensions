@@ -11,15 +11,12 @@ function isLocalPreview() {
 }
 
 async function requestCheck(connection, body) {
-  const { accessToken, imsOrg } = await connection.host.auth.getIMSInfo();
-  const apiKey = await connection.host.auth.getApiKey();
-  if (!accessToken || !apiKey || !imsOrg) throw new Error('The AEM session is unavailable. Sign in again.');
+  const { accessToken } = await connection.host.auth.getIMSInfo();
+  if (!accessToken) throw new Error('The AEM session is unavailable. Sign in again.');
   const response = await fetch(isLocalPreview() ? previewCheckerUrl : checkerPath, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      'x-api-key': apiKey,
-      'x-gw-ims-org-id': imsOrg,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
