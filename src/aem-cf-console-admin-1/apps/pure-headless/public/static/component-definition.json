@@ -18,8 +18,8 @@
                   "template": {
                     "style": "featured",
                     "title": "The title",
-                    "text": "The text",
-                    "cta": "The CTA"
+                    "description": "The text",
+                    "callToAction": "The CTA"
                   }
                 }
               }

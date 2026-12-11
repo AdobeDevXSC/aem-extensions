@@ -16,7 +16,7 @@
       },
       {
         "component": "text-input",
-        "name": "cta",
+        "name": "callToAction",
         "label": "CTA",
         "valueType": "string"
       }

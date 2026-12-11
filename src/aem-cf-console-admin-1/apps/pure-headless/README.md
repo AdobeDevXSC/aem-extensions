@@ -73,6 +73,12 @@ Image List creation too, add an `image-list` definition with the appropriate
 Content Fragment model and destination folder; listing its ID in the filter
 alone does not register a component.
 
+Teaser creation defaults use the fragment field names `description` and
+`callToAction`, not `text` and `cta`. A "Field ... not found in fragment" error
+during creation means a template property does not exist on the selected AEM
+model. Keep these names aligned with that model, then redeploy and reload the
+editor to load the updated catalog.
+
 ### Authentication
 
 An authentication token is no longer needed.  Simply make sure that you are running the app in the same browser and in a different be logged into your AEM instance.
