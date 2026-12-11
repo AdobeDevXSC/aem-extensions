@@ -11,8 +11,8 @@
               "aem": {
                 "cf": {
                   "name": "teaser",
-                  "cfModel": "/conf/aem-demo-assets/settings/dam/cfm/models/teaser",
-                  "cfFolder": "/content/dam/wknd-headless/site/en/",
+                  "cfModel": "/conf/wknd-shared/gql-demo-template/settings/dam/cfm/models/teaser",
+                  "cfFolder": "/content/dam/gql-demo-template/site/en/global",
                   "title": "Teaser",
                   "description": "Teaser Content Fragment",
                   "template": {
@@ -20,6 +20,54 @@
                     "title": "The title",
                     "description": "The text",
                     "callToAction": "The CTA"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Image Lists",
+        "id": "image-lists",
+        "components": [
+          {
+            "title": "Image List (image-grid)",
+            "id": "image-list",
+            "plugins": {
+              "aem": {
+                "cf": {
+                  "name": "image-list",
+                  "cfModel": "/conf/wknd-shared/gql-demo-template/settings/dam/cfm/models/image-list",
+                  "cfFolder": "/content/dam/gql-demo-template/site/en/global",
+                  "title": "Image List",
+                  "description": "Image Grid Content Fragment",
+                  "template": {
+                    "style": "image-grid"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Adventures",
+        "id": "adventures",
+        "components": [
+          {
+            "title": "Adventure",
+            "id": "adventure",
+            "plugins": {
+              "aem": {
+                "cf": {
+                  "name": "adventure",
+                  "cfModel": "/conf/wknd-shared/settings/dam/cfm/models/adventure",
+                  "cfFolder": "/content/dam/gql-demo-template/site/en/global",
+                  "title": "Adventure",
+                  "description": "Adventure Content Fragment",
+                  "template": {
+                    "title": "New Adventure"
                   }
                 }
               }

@@ -50,7 +50,7 @@ function experienceFragmentCard({ pageRef, json }, style) {
 
 function ImageList({ content, config }) {
   const [position, setPosition] = useState(0);
-  const items = content.imageListItems;
+  const items = content.imageListItems ?? [];
   const pageRefItems = items.filter((item) => item.__typename === 'PageRef');
   const { pageRefs, error } = usePageRefs(pageRefItems, walk);
 
@@ -88,6 +88,8 @@ function ImageList({ content, config }) {
   const editorProps = {
     'data-aue-resource': `urn:aemconnection:${content._path}/jcr:content/data/master`,
     'data-aue-type': 'container',
+    'data-aue-prop': 'imageListItems',
+    'data-aue-filter': 'image-list',
     'data-aue-label': `Image List(${content.style})`,
     'data-aue-behavior': 'component',
     'data-aue-model': content?._model?._path,

@@ -63,15 +63,21 @@ stay read-only. The header, navigation and footer are intentionally not editable
 
 The page registers the component catalog and Screen filter from `public/static/`.
 After deploying, reload Universal Editor, select **Screen**, and use **Add** to
-insert a Teaser. The Screen targets the configured home fragment on the root
+insert a Teaser or **Image List (image-grid)**. New image lists start empty with
+the `image-grid` style. Select the Image List and use **Add → Adventure** to
+create a new Adventure and append it to the list's `imageListItems` references.
+Existing references can also be maintained in the AEM Content Fragment editor.
+The Screen targets the configured home fragment on the root
 route and the selected fragment on other routes.
 
-The existing catalog only defines Teaser creation. Its `cfModel` and `cfFolder`
+The catalog defines Teaser, Image List, and Adventure creation. Their `cfModel` and `cfFolder`
 in [component-definition.json](./public/static/component-definition.json) must
-exist on your Author instance and allow creation by the current user. To offer
-Image List creation too, add an `image-list` definition with the appropriate
-Content Fragment model and destination folder; listing its ID in the filter
-alone does not register a component.
+exist on your Author instance and allow creation by the current user. All create
+fragments under `/content/dam/gql-demo-template/site/en/global`. Teaser and Image
+List use models under `/conf/wknd-shared/gql-demo-template/settings/dam/cfm/models`;
+Adventure uses `/conf/wknd-shared/settings/dam/cfm/models/adventure`.
+The Image List model must allow Adventure references in `imageListItems`.
+The Screen filter already permits the `image-list` component ID.
 
 Teaser creation defaults use the fragment field names `description` and
 `callToAction`, not `text` and `cta`. A "Field ... not found in fragment" error

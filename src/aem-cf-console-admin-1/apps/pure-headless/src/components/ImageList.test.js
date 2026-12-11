@@ -15,6 +15,26 @@ function renderList(content) {
   return render(<MemoryRouter><ImageList content={content} config={{}} /></MemoryRouter>);
 }
 
+test.each([null, undefined, []])('renders a newly created grid with unpopulated items: %s', (imageListItems) => {
+  usePageRefs.mockReturnValue({ pageRefs: [] });
+
+  const { container } = renderList({
+    _path: '/content/dam/gql-demo-template/site/en/global/image-list',
+    style: 'image-grid',
+    _metadata: metadata,
+    imageListItems,
+  });
+
+  expect(screen.getByText('Recent Articles')).toBeInTheDocument();
+  expect(container.querySelector('.image-grid .list')).toBeEmptyDOMElement();
+  const editable = container.querySelector('.list-container');
+  expect(editable).toHaveAttribute('data-aue-resource', 'urn:aemconnection:/content/dam/gql-demo-template/site/en/global/image-list/jcr:content/data/master');
+  expect(editable).toHaveAttribute('data-aue-type', 'container');
+  expect(editable).toHaveAttribute('data-aue-prop', 'imageListItems');
+  expect(editable).toHaveAttribute('data-aue-filter', 'image-list');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
 test('lists adventures with their image, title and details', () => {
   usePageRefs.mockReturnValue({ pageRefs: [] });
 
