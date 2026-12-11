@@ -35,10 +35,12 @@ function Screen() {
   if (error) return <Error errorMessage={error} />;
   if (!screen) return <Loading />;
 
+  const screenPath = screen._path || path || configuration.homePage._path;
+
   return (
     <>
       {screen.header && <Header content={screen.header} config={configuration} className="screen" />}
-      <div className="main-body" {...editorProps} data-aue-resource={`urn:aemconnection:${path}/jcr:content/data/master`}>
+      <div className="main-body" {...editorProps} data-aue-resource={`urn:aemconnection:${screenPath}/jcr:content/data/master`}>
         {screen.block.filter((item) => item && item.__typename).map((item, index) => (
           <div key={`${item.__typename.toLowerCase().replace(' ', '-')}-block-${index}`} className="block">
             <Delayed waitBeforeShow={200}>

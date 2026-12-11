@@ -8,7 +8,10 @@ jest.mock('./Header', () => ({ content }) => <header data-testid="header">{conte
 jest.mock('./Footer', () => () => <footer data-testid="footer-content" />);
 jest.mock('./ModelManager', () => ({ content }) => <section>{content.title}</section>);
 
-const configuration = { copyright: '© WKND' };
+const configuration = {
+  copyright: '© WKND',
+  homePage: { _path: '/content/dam/gql-demo-template/site/en/home/home' },
+};
 const body = {
   header: { name: 'Header' },
   block: [{ __typename: 'TeaserModel', title: 'Featured' }, null, { __typename: 'ImageListModel', title: 'List' }],
@@ -59,4 +62,19 @@ test('renders the error of a failed request', () => {
 
   expect(screen.getByRole('alert')).toHaveTextContent('Error with gql-demo-screen request');
   expect(screen.getByText('Configure Settings')).toHaveAttribute('href', '../?settings');
+});
+
+test.each([
+  ['/', body, configuration.homePage._path],
+  ['/site/en/magazine/magazine', body, '/content/dam/gql-demo-template/site/en/magazine/magazine'],
+  ['/', { ...body, _path: '/content/dam/returned-screen' }, '/content/dam/returned-screen'],
+])('targets the resolved screen fragment for authoring at %s', (url, content, expectedPath) => {
+  useScreen.mockReturnValue({ configuration, screen: content });
+
+  const { container } = renderScreen(url);
+  const editable = container.querySelector('[data-aue-type="container"]');
+
+  expect(editable).toHaveAttribute('data-aue-resource', `urn:aemconnection:${expectedPath}/jcr:content/data/master`);
+  expect(editable).toHaveAttribute('data-aue-prop', 'block');
+  expect(editable).toHaveAttribute('data-aue-filter', 'screen');
 });
