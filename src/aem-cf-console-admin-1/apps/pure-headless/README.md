@@ -61,6 +61,18 @@ and the property to edit. A hero built from another fragment (an adventure or an
 article) maps its fields with `authorProps`; fields mapped to `null` are derived and
 stay read-only. The header, navigation and footer are intentionally not editable.
 
+The page registers the component catalog and Screen filter from `public/static/`.
+After deploying, reload Universal Editor, select **Screen**, and use **Add** to
+insert a Teaser. The Screen targets the configured home fragment on the root
+route and the selected fragment on other routes.
+
+The existing catalog only defines Teaser creation. Its `cfModel` and `cfFolder`
+in [component-definition.json](./public/static/component-definition.json) must
+exist on your Author instance and allow creation by the current user. To offer
+Image List creation too, add an `image-list` definition with the appropriate
+Content Fragment model and destination folder; listing its ID in the filter
+alone does not register a component.
+
 ### Authentication
 
 An authentication token is no longer needed.  Simply make sure that you are running the app in the same browser and in a different be logged into your AEM instance.
