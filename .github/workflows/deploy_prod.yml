@@ -45,11 +45,14 @@ jobs:
           TECHNICALACCEMAIL: ${{ vars.TECHNICALACCEMAIL }}
           IMSORGID: ${{ vars.IMSORGID }}
           SCOPES: ${{ vars.SCOPES }}
+          WORKFRONT_ORIGIN: ${{ vars.WORKFRONT_ORIGIN }}
+          WORKFRONT_ALLOWED_ORIGINS: ${{ vars.WORKFRONT_ALLOWED_ORIGINS }}
         run: |
           node <<'NODE'
           const required = [
             'AIO_RUNTIME_AUTH', 'AIO_RUNTIME_NAMESPACE', 'AIO_RUNTIME_APIHOST',
             'CLIENTID', 'CLIENTSECRET', 'TECHNICALACCID', 'TECHNICALACCEMAIL', 'IMSORGID', 'SCOPES',
+            'WORKFRONT_ORIGIN', 'WORKFRONT_ALLOWED_ORIGINS',
           ];
           const shared = ['CLIENTID', 'CLIENTSECRET', 'TECHNICALACCID', 'TECHNICALACCEMAIL', 'IMSORGID', 'SCOPES'];
           const missing = required.filter((name) => !process.env[name]?.trim());
@@ -105,6 +108,8 @@ jobs:
           AIO_RUNTIME_APIHOST: ${{ vars.AIO_RUNTIME_APIHOST }}
           AEM_PUBLISH_HOST: ${{ vars.AEM_PUBLISH_HOST }}
           PROXY_ALLOWED_ORIGINS: ${{ vars.PROXY_ALLOWED_ORIGINS }}
+          WORKFRONT_ORIGIN: ${{ vars.WORKFRONT_ORIGIN }}
+          WORKFRONT_ALLOWED_ORIGINS: ${{ vars.WORKFRONT_ALLOWED_ORIGINS }}
           AEM_ASSETS_HOST: ${{ vars.AEM_ASSETS_HOST }}
           PDF_SERVICES_CLIENT_ID: ${{ vars.PDF_SERVICES_CLIENT_ID }}
           PDF_SERVICES_CLIENT_SECRET: ${{ secrets.PDF_SERVICES_CLIENT_SECRET }}
