@@ -10,17 +10,16 @@ The plugin remains in that repository; this project owns deployment of the proxy
 
 ## Configuration
 
-Set these in the root git-ignored `.env` for local deployment, or as GitHub
-environment variables for both `STAGE` and `PROD`:
+No proxy-specific environment variables are required. The plugin sends its
+DA-configured `workfront.origin` in the `X-Workfront-Origin` request header.
+Only HTTPS subdomains of `workfront.com` on the default port are accepted;
+credentials, paths, query strings, and fragments are rejected with `400`.
+The routing header is not forwarded upstream.
 
-| Variable | Meaning |
-| --- | --- |
-| `WORKFRONT_ORIGIN` | Fixed Workfront tenant origin, e.g. `https://your-tenant.my.workfront.com`. Must match the plugin's `workfront.origin`. |
-| `WORKFRONT_ALLOWED_ORIGINS` | Comma-separated origins hosting the plugin, e.g. `https://main--aem-apps--adobe-rnd.aem.live`. Exact matches or `*` for one hostname label are supported. |
-
-The root manifest maps `WORKFRONT_ALLOWED_ORIGINS` to the action's
-`ALLOWED_ORIGINS` input. It is independent of the AEM proxy's
-`PROXY_ALLOWED_ORIGINS`.
+The proxy allows any caller origin (`Access-Control-Allow-Origin: *`), including
+requests without an `Origin` header. Clients send bearer tokens explicitly with
+`credentials: 'omit'`; cookie-based credentialed CORS requests are not supported.
+The AEM proxy's `PROXY_ALLOWED_ORIGINS` setting is unchanged.
 
 No Workfront API key or secret is deployed. The plugin supplies the author's
 Experience Workspace IMS bearer token; Workfront validates it and applies the
@@ -44,14 +43,19 @@ In the plugin's DA configuration **data** sheet, set `workfront.origin.proxy` to
 https://<AIO_RUNTIME_NAMESPACE>.adobeioruntime.net/api/v1/web/workfront/proxy
 ```
 
-Keep `workfront.origin` set to the tenant for record links. Stage and production
-have separate Runtime namespaces, action URLs, and configuration.
+Set `workfront.origin` to the tenant for API routing and record links. Stage and
+production have separate Runtime namespaces and action URLs. Multiple sites can
+use the same proxy with different tenants.
+
+Deploy this proxy before publishing the updated plugin that sends
+`X-Workfront-Origin`. Older clients without that header receive `400`; the proxy
+no longer uses `WORKFRONT_ORIGIN` or `WORKFRONT_ALLOWED_ORIGINS`.
 
 ## Behavior and Runtime settings
 
-- Forwards only normalized `/attask/api/vX.Y/...` paths to the configured tenant.
+- Forwards only normalized `/attask/api/vX.Y/...` paths to the validated request tenant.
 - Allows `GET`, `POST`, `PUT`, and CORS preflight `OPTIONS`.
-- Requires an allowed browser origin and a bearer token for API calls.
+- Allows any caller origin; requires a bearer token for API calls.
 - Forwards only `Authorization`, `Content-Type`, and `Accept`; accepts form or
   JSON request bodies. Upstream redirects are rejected.
 - `raw-http: true` preserves the raw path, query, and body.
@@ -71,19 +75,20 @@ Run unit tests from the repository root:
 npm test -- --runInBand test/workfront-proxy.test.js
 ```
 
-After deployment, check preflight and missing-token behavior using a configured
-allowed origin:
+After deployment, check preflight and missing-token behavior using any origin:
 
 ```sh
 PROXY=https://<AIO_RUNTIME_NAMESPACE>.adobeioruntime.net/api/v1/web/workfront/proxy
 ORIGIN=https://main--aem-apps--adobe-rnd.aem.live
 
-# Expect 204 with Access-Control-Allow-Origin matching ORIGIN.
+# Expect 204 with Access-Control-Allow-Origin: *.
 curl -i -X OPTIONS "$PROXY/attask/api/v21.0/user/current" \
   -H "Origin: $ORIGIN" \
   -H 'Access-Control-Request-Method: GET' \
-  -H 'Access-Control-Request-Headers: authorization'
+  -H 'Access-Control-Request-Headers: authorization,x-workfront-origin'
 
 # Expect 401 with "A bearer token is required."
-curl -i "$PROXY/attask/api/v21.0/user/current" -H "Origin: $ORIGIN"
+curl -i "$PROXY/attask/api/v21.0/user/current" \
+  -H "Origin: $ORIGIN" \
+  -H 'X-Workfront-Origin: https://your-tenant.my.workfront.com'
 ```

@@ -38,7 +38,7 @@ The standalone Workfront component lives in [src/workfront](./src/workfront/READ
 - **Runtime action:** `workfront/proxy`
 - **Web apps:** none; the plugin remains in `aem-apps`
 - **External services:** Workfront, using the author's IMS bearer token
-- **Configuration:** `WORKFRONT_ORIGIN` and `WORKFRONT_ALLOWED_ORIGINS`, both required
+- **Configuration:** no proxy-specific environment variables; the plugin sends its DA-configured tenant in `X-Workfront-Origin`
 - **Setup and plugin configuration:** [src/workfront](./src/workfront/README.md)
 
 ### Shared
@@ -68,8 +68,6 @@ with its own Runtime namespace and credentials.
 | `AEM_ASSETS_HOST` | variable, optional | Pins the checker to one author origin |
 | `AEM_PUBLISH_HOST` | variable, optional | Default host of `aem-cors-proxy` |
 | `PROXY_ALLOWED_ORIGINS` | variable, optional | Extra CORS origins for `aem-cors-proxy` |
-| `WORKFRONT_ORIGIN` | environment variable, required | Fixed Workfront tenant origin |
-| `WORKFRONT_ALLOWED_ORIGINS` | environment variable, required | Allowed origins hosting the Workfront plugin |
 
 ## Develop and test
 

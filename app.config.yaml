@@ -19,9 +19,6 @@ application:
               web-custom-options: true
               final: true
               require-adobe-auth: false
-            inputs:
-              WORKFRONT_ORIGIN: $WORKFRONT_ORIGIN
-              ALLOWED_ORIGINS: $WORKFRONT_ALLOWED_ORIGINS
   web: src/aem-cf-console-admin-1/apps/landing
   dist: dist/application
   hooks:
