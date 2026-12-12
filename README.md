@@ -1,7 +1,7 @@
 # AEM Extensions
 
-An Adobe App Builder project that hosts two **AEM extensions** and the Runtime
-actions and web apps behind them.
+An Adobe App Builder project that hosts two **AEM extensions**, their Runtime
+actions and web apps, and a backend-only **Workfront proxy**.
 
 | Extension | Where it shows up in AEM | Docs |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ actions and web apps behind them.
 
 Each extension lives in its own folder under `src/` with its page, its Runtime
 actions and its config. Start with the README of the extension you care about.
+The standalone Workfront component lives in [src/workfront](./src/workfront/README.md).
 
 ## Who uses what
 
@@ -31,12 +32,23 @@ actions and its config. Start with the README of the extension you care about.
 - **External services:** Adobe PDF Services, AEM Author
 - **Configuration:** `PDF_SERVICES_CLIENT_ID` and `PDF_SERVICES_CLIENT_SECRET`; `AEM_ASSETS_HOST` is optional
 
+### Workfront proxy
+
+- **Extension point:** none; backend for the externally hosted Experience Workspace plugin
+- **Runtime action:** `workfront/proxy`
+- **Web apps:** none; the plugin remains in `aem-apps`
+- **External services:** Workfront, using the author's IMS bearer token
+- **Configuration:** no proxy-specific environment variables; the plugin sends its DA-configured tenant in `X-Workfront-Origin`
+- **Setup and plugin configuration:** [src/workfront](./src/workfront/README.md)
+
 ### Shared
 
 Within each deployment, both share the App Builder workspace, the Runtime package
 `aem`, and the CDN origin `https://<AIO_RUNTIME_NAMESPACE>.adobeio-static.net`.
 Replace `<AIO_RUNTIME_NAMESPACE>` with the namespace configured for the target
 workspace; the package name does not determine the deployment URL.
+The Workfront proxy shares the workspace but uses its own Runtime package,
+`workfront`, configured under `application` in [app.config.yaml](./app.config.yaml).
 
 ## Configuration
 
@@ -82,6 +94,7 @@ extension's README.
 | Deploy everything | `npm run deploy` |
 | Deploy web assets only | `npm run deploy:wknd` (does not update actions) |
 | Deploy one action | `aio app deploy --action aem/<name> --no-web-assets --no-publish --no-log-forwarding-update` |
+| Deploy Workfront proxy only | `aio app deploy --action workfront/proxy --no-web-assets --no-publish --no-log-forwarding-update` |
 | Undeploy | `aio app undeploy` |
 
 **CI.** [deploy_prod.yml](./.github/workflows/deploy_prod.yml) runs on every push
@@ -89,7 +102,7 @@ to `main` (`PROD`) and `stage` (`STAGE`). **Run workflow** uses the selected bra
 deployment is restricted to these two branches. It validates the
 settings above, installs the root and app dependencies (npm cache, in parallel)
 with the `aio` CLI, runs the tests, then runs `npm run deploy` for the application
-and both extensions with their actions. Deployments are serialized per environment, use Runtime
+and both extensions with their actions, including `workfront/proxy`. Deployments are serialized per environment, use Runtime
 credentials directly (no `.env`), and don't publish to Exchange or change log
 forwarding.
 

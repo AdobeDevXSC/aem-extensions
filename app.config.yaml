@@ -5,6 +5,20 @@ extensions:
     $include: src/aem-assets-assetsview-1/ext.config.yaml
 
 application:
+  runtimeManifest:
+    packages:
+      workfront:
+        license: Apache-2.0
+        actions:
+          proxy:
+            function: src/workfront/actions/proxy/index.js
+            runtime: nodejs:22
+            web: 'yes'
+            annotations:
+              raw-http: true
+              web-custom-options: true
+              final: true
+              require-adobe-auth: false
   web: src/aem-cf-console-admin-1/apps/landing
   dist: dist/application
   hooks:
